@@ -108,6 +108,7 @@ I highly recommend to add a bounty to the issue that you're waiting for to incre
     - [- HOC wrapping a component](#--hoc-wrapping-a-component)
     - [- HOC wrapping a component and injecting props](#--hoc-wrapping-a-component-and-injecting-props)
     - [- Nested HOC - wrapping a component, injecting props and connecting to redux 🌟](#--nested-hoc---wrapping-a-component-injecting-props-and-connecting-to-redux-)
+    - [- Recompose helpers](#--recompose-helpers)
   - [Redux Connected Components](#redux-connected-components)
     - [- Redux connected counter](#--redux-connected-counter)
     - [- Redux connected counter with own props](#--redux-connected-counter-with-own-props)
@@ -435,6 +436,20 @@ Adds error handling using componentDidCatch to any component
 
 ::codeblock='playground/src/hoc/with-connected-count.tsx'::
 ::expander='playground/src/hoc/with-connected-count.usage.tsx'::
+
+[⇧ back to top](#table-of-contents)
+
+### - Recompose helpers
+
+Typed higher-order components from [recompose](https://github.com/recompose/recompose):
+
+::codeblock='playground/src/hoc/recompose-with-state.tsx'::
+
+::codeblock='playground/src/hoc/recompose-with-handlers.tsx'::
+
+::codeblock='playground/src/hoc/recompose-compose.tsx'::
+
+::codeblock='playground/src/hoc/recompose-map-props.tsx'::
 
 [⇧ back to top](#table-of-contents)
 

@@ -108,6 +108,7 @@ I highly recommend to add a bounty to the issue that you're waiting for to incre
     - [- HOC wrapping a component](#--hoc-wrapping-a-component)
     - [- HOC wrapping a component and injecting props](#--hoc-wrapping-a-component-and-injecting-props)
     - [- Nested HOC - wrapping a component, injecting props and connecting to redux 🌟](#--nested-hoc---wrapping-a-component-injecting-props-and-connecting-to-redux-)
+    - [- Recompose helpers](#--recompose-helpers)
   - [Redux Connected Components](#redux-connected-components)
     - [- Redux connected counter](#--redux-connected-counter)
     - [- Redux connected counter with own props](#--redux-connected-counter-with-own-props)
@@ -971,6 +972,122 @@ export default () => (
 
 ```
 </p></details>
+
+[⇧ back to top](#table-of-contents)
+
+### - Recompose helpers
+
+Typed higher-order components from [recompose](https://github.com/recompose/recompose):
+
+```tsx
+import React from 'react';
+import { withState } from 'recompose';
+
+// Props injected by recompose's withState and consumed by the wrapped component
+interface InjectedProps {
+  count: number;
+  onIncrement: (count: number) => number;
+}
+
+const Counter = ({ count, onIncrement }: InjectedProps) => (
+  <button onClick={() => onIncrement(count + 1)} disabled={count === 0}>
+    {count}
+  </button>
+);
+
+// `withState` adds `count` and `onIncrement` and removes them from the
+// wrapped component's prop requirements.
+export const CounterWithState = withState<
+  {},
+  number,
+  'count',
+  'onIncrement'
+>('count', 'onIncrement', () => 0)(Counter);
+
+```
+
+```tsx
+import React from 'react';
+import { withHandlers } from 'recompose';
+
+// Props injected by recompose's withHandlers and consumed by the wrapped component
+interface InjectedProps {
+  onIncrement: () => void;
+  onReset: () => void;
+}
+
+const Counter = ({ onIncrement, onReset }: InjectedProps) => (
+  <>
+    <button onClick={onIncrement}>+</button>
+    <button onClick={onReset}>reset</button>
+  </>
+);
+
+// `withHandlers` adds event-handler props and removes them from the
+// wrapped component's prop requirements.
+export const CounterWithHandlers = withHandlers<{}, InjectedProps>({
+  onIncrement: () => () => {},
+  onReset: () => () => {},
+})(Counter);
+
+```
+
+```tsx
+import { compose, withState } from 'recompose';
+
+// Props injected by the `withState` step of the chain
+interface InjectedProps {
+  count: number;
+  onIncrement: () => void;
+}
+
+// `compose` chains enhancers into a single one.
+// recompose types `compose` loosely (`...functions: Function[]`), so the
+// chain's contract is expressed through the explicit type arguments below.
+const enhanceCounter = compose<{}, InjectedProps>(
+  withState<{}, number, 'count', 'onIncrement'>(
+    'count',
+    'onIncrement',
+    () => 0,
+  ),
+);
+
+export const StatelessCounter = () => null;
+
+export const CounterWithCompose = enhanceCounter(StatelessCounter);
+
+```
+
+```tsx
+import React from 'react';
+import { mapProps, withProps } from 'recompose';
+
+// mapProps reshapes the props received from the consumer before passing
+// them inward; the wrapped component only requires the inner props.
+const mapLabelToCount = mapProps<{ count: number }, { label: string }>(
+  ({ label }) => ({ count: label.length }),
+);
+
+const Counter = ({ count }: { count: number }) => (
+  <button>{count}</button>
+);
+
+export const CounterWithMapProps = mapLabelToCount(Counter);
+
+// withProps merges additional props into the wrapped component,
+// optionally derived from the outer props.
+const withDefaultCount = withProps<
+  { count: number },
+  { label: string; count?: number }
+>(({ count }) => ({ count: count ?? 0 }));
+
+const DefaultCounter = ({ count, label }: { count: number; label: string }) => (
+  <button>{label}: {count}</button>
+);
+
+export const CounterWithDefaultCount = withDefaultCount(DefaultCounter);
+
+```
 
 [⇧ back to top](#table-of-contents)
 
