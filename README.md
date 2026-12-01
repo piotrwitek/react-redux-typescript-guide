@@ -108,6 +108,11 @@ I highly recommend to add a bounty to the issue that you're waiting for to incre
     - [- HOC wrapping a component](#--hoc-wrapping-a-component)
     - [- HOC wrapping a component and injecting props](#--hoc-wrapping-a-component-and-injecting-props)
     - [- Nested HOC - wrapping a component, injecting props and connecting to redux 🌟](#--nested-hoc---wrapping-a-component-injecting-props-and-connecting-to-redux-)
+  - [Recompose 🌟](#recompose-)
+    - [- withState - adding state to a component](#--withstate---adding-state-to-a-component)
+    - [- withHandlers - creating event handlers from props](#--withhandlers---creating-event-handlers-from-props)
+    - [- mapProps - transforming incoming props](#--mapprops---transforming-incoming-props)
+    - [- compose - combining multiple enhancers](#--compose---combining-multiple-enhancers)
   - [Redux Connected Components](#redux-connected-components)
     - [- Redux connected counter](#--redux-connected-counter)
     - [- Redux connected counter with own props](#--redux-connected-counter-with-own-props)
@@ -968,6 +973,265 @@ const FCCounterWithConnectedCount = withConnectedCount(FCCounter);
 export default () => (
   <FCCounterWithConnectedCount overrideCount={5} label={'FCCounterWithState'} />
 );
+
+```
+</p></details>
+
+[⇧ back to top](#table-of-contents)
+
+---
+
+## Recompose 🌟
+
+> <https://github.com/acdlite/recompose/blob/master/docs/API.md>
+
+[recompose](https://github.com/acdlite/recompose) is a utility belt for working with Higher-Order Components. It provides ready-made enhancers like `withState`, `withHandlers` or `mapProps`, which can replace hand-written HOCs (e.g. the ones from the [Higher-Order Components](#higher-order-components) section above) with short, composable declarations.
+
+> _Note: `recompose` is no longer actively maintained - its author recommends using React Hooks instead. The examples below are still useful when working with existing codebases built on recompose and to understand the patterns it popularized._
+
+**Setup**
+
+Install the library and its type definitions in the playground project:
+
+```sh
+npm install recompose
+npm install @types/recompose
+```
+
+> _When installing in the playground project with a modern `npm` version, add the `--legacy-peer-deps` flag - the peer dependencies range of `recompose` does not include the React version used by the playground (the library itself works fine with it)._
+
+### - withState - adding state to a component
+
+Adds state to a stateless component - a recompose counterpart of the hand-written `withState` HOC from the previous section
+
+```tsx
+import * as React from 'react';
+import { withState } from 'recompose';
+
+// Props provided by the parent component
+interface OuterProps {
+  label: string;
+  initialCount?: number;
+}
+
+// Props injected by the `withState` enhancer
+// (the updater prop type matches the signature used by `@types/recompose`)
+interface InjectedProps {
+  count: number;
+  setCount: (count: number) => number;
+}
+
+type CounterProps = OuterProps & InjectedProps;
+
+const Counter: React.FC<CounterProps> = ({ label, count, setCount }) => (
+  <div>
+    <span>
+      {label}: {count}
+    </span>
+    <button type="button" onClick={() => setCount(count + 1)}>
+      {`Increment`}
+    </button>
+  </div>
+);
+
+// `withState` adds a `count` state value and a `setCount` updater prop,
+// which are removed from the props expected by the parent component
+export const CounterWithState = withState<
+  OuterProps,
+  number,
+  'count',
+  'setCount'
+>(
+  'count',
+  'setCount',
+  ({ initialCount = 0 }) => initialCount
+)(Counter);
+
+```
+<details><summary><i>Click to expand</i></summary><p>
+
+```tsx
+import * as React from 'react';
+
+import { CounterWithState } from '../hoc';
+
+export default () => (
+  <CounterWithState label={'CounterWithState'} initialCount={5} />
+);
+
+```
+</p></details>
+
+[⇧ back to top](#table-of-contents)
+
+### - withHandlers - creating event handlers from props
+
+Creates handler props from the current props, so the base component can stay fully presentational
+
+```tsx
+import { withHandlers } from 'recompose';
+
+import { FCCounter } from '../components';
+
+// Props provided by the parent component
+interface OuterProps {
+  label: string;
+  count: number;
+  step?: number;
+  onCountChange: (count: number) => void;
+}
+
+// Props injected by the `withHandlers` enhancer
+interface InjectedProps {
+  onIncrement: () => void;
+}
+
+// `withHandlers` creates stable handler props from the current props,
+// here it derives the `onIncrement` handler expected by `FCCounter`
+export const CounterWithHandlers = withHandlers<OuterProps, InjectedProps>({
+  onIncrement: ({ count, step = 1, onCountChange }) => () => {
+    onCountChange(count + step);
+  },
+})(FCCounter);
+
+```
+<details><summary><i>Click to expand</i></summary><p>
+
+```tsx
+import * as React from 'react';
+
+import { CounterWithHandlers } from '../hoc';
+
+export default () => {
+  const [count, setCount] = React.useState(0);
+
+  return (
+    <CounterWithHandlers
+      label={'CounterWithHandlers'}
+      count={count}
+      step={5}
+      onCountChange={setCount}
+    />
+  );
+};
+
+```
+</p></details>
+
+[⇧ back to top](#table-of-contents)
+
+### - mapProps - transforming incoming props
+
+Transforms the props passed by the parent before they reach the base component
+
+```tsx
+import { mapProps } from 'recompose';
+
+import { FCCounter } from '../components';
+
+// Props provided by the parent component
+interface OuterProps {
+  firstName: string;
+  lastName: string;
+  count: number;
+  onIncrement: () => void;
+}
+
+// `mapProps` transforms the incoming props before they reach the base
+// component, here it joins first and last name into the `label` prop
+// expected by `FCCounter`
+export const CounterWithMapProps = mapProps<
+  React.ComponentProps<typeof FCCounter>,
+  OuterProps
+>(({ firstName, lastName, ...restProps }) => ({
+  ...restProps,
+  label: `${firstName} ${lastName}`,
+}))(FCCounter);
+
+```
+<details><summary><i>Click to expand</i></summary><p>
+
+```tsx
+import * as React from 'react';
+
+import { CounterWithMapProps } from '../hoc';
+
+export default () => {
+  const [count, setCount] = React.useState(0);
+
+  return (
+    <CounterWithMapProps
+      firstName={'John'}
+      lastName={'Doe'}
+      count={count}
+      onIncrement={() => setCount(count + 1)}
+    />
+  );
+};
+
+```
+</p></details>
+
+[⇧ back to top](#table-of-contents)
+
+### - compose - combining multiple enhancers
+
+Composes `withState` and `withHandlers` into a single enhancer - together they fully replace the hand-written `withState` HOC from the previous section
+
+```tsx
+import { compose, pure, withHandlers, withState } from 'recompose';
+
+import { FCCounter } from '../components';
+
+// Props provided by the parent component
+interface OuterProps {
+  label: string;
+  initialCount?: number;
+}
+
+// Props injected by the `withState` enhancer
+// (the updater prop type matches the signature used by `@types/recompose`)
+interface StateProps {
+  count: number;
+  setCount: (count: number) => number;
+}
+
+// Props injected by the `withHandlers` enhancer
+interface HandlerProps {
+  onIncrement: () => void;
+}
+
+// All props received by the base component
+type CounterProps = OuterProps & StateProps & HandlerProps;
+
+// `compose` combines multiple enhancers into a single one - together with
+// `withState` and `withHandlers` it is a complete replacement of the
+// hand-written `withState` HOC from the previous section
+const enhance = compose<CounterProps, OuterProps>(
+  withState<OuterProps, number, 'count', 'setCount'>(
+    'count',
+    'setCount',
+    ({ initialCount = 0 }) => initialCount
+  ),
+  withHandlers<StateProps, HandlerProps>({
+    onIncrement: ({ count, setCount }) => () => {
+      setCount(count + 1);
+    },
+  }),
+  pure
+);
+
+export const CounterWithCompose = enhance(FCCounter);
+
+```
+<details><summary><i>Click to expand</i></summary><p>
+
+```tsx
+import * as React from 'react';
+
+import { CounterWithCompose } from '../hoc';
+
+export default () => <CounterWithCompose label={'CounterWithCompose'} />;
 
 ```
 </p></details>
