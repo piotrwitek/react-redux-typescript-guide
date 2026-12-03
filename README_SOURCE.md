@@ -120,6 +120,58 @@ const User = ({ count, user }: Props) => {
       <p>Count: {count}</p>
       <p>
 
+
+## @connect decorator
+### Overview
+
+The `@connect` decorator is a higher-order component (HOC) that connects a React component to a Redux store. It allows you to easily integrate your React components with Redux, making it a popular choice for building stateful applications.
+
+### Syntax
+
+```typescript
+import { connect } from 'react-redux';
+
+const mapStateToProps = (state: any) => {
+  // Map state to props
+  return {
+    // Example: state.user
+  };
+};
+
+const mapDispatchToProps = (dispatch: any) => {
+  // Map dispatch to props
+  return {
+    // Example: dispatch(actions.addUser)
+  };
+};
+
+const ConnectedComponent = connect(
+  mapStateToProps,
+  mapDispatchToProps
+)(Component);
+```
+
+### Usage
+
+To use the `@connect` decorator, you need to provide two functions:
+
+*   `mapStateToProps`: This function maps the Redux state to props for your component. It should return an object with the desired props.
+*   `mapDispatchToProps`: This function maps the Redux dispatch function to props for your component. It should return an object with the desired props.
+
+The `@connect` decorator then connects your component to the Redux store, passing the props from `mapStateToProps` and `mapDispatchToProps` to your component.
+
+### Example
+
+```typescript
+import React from 'react';
+import { connect } from 'react-redux';
+import { RootState } from '../store';
+import { actions } from '../actions';
+
+interface Props {
+  user: any;
+  add
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
