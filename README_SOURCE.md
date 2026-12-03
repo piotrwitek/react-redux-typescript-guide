@@ -289,6 +289,41 @@ When using `forwardRef`, make sure to:
 * Pass the `ref` prop to the component.
 * Use the `ref` prop to access the component's DOM node.
 
+
+## use forwardRef
+
+The `use forwardRef` hook is used to create a ref that can be forwarded to a DOM node. This is useful when you want to use a ref to access a DOM node, but you don't want to create a new ref instance for each component.
+
+```typescript
+import { forwardRef, useRef } from 'react';
+
+function MyComponent() {
+  const inputRef = useRef(null);
+
+  const forwardRefInput = forwardRef((inputProps, ref) => {
+    const input = useRef(inputProps);
+
+    return (
+      <input
+        ref={ref}
+        type="text"
+        value={input.current.value}
+        onChange={(e) => input.current.value = e.target.value}
+      />
+    );
+  });
+
+  return (
+    <div>
+      <input ref={inputRef} type="text" />
+      <forwardRefInput />
+    </div>
+  );
+}
+```
+
+In this example, we use `useRef` to create a ref for the input element. We then use `forwardRef` to create a new ref that can be forwarded to the `forwardRefInput` component. The `forwardRefInput` component receives the `inputProps` and `ref` as props, and uses them to create an input element. The `ref` prop is used to forward the ref to the input element, allowing us to access it in the `forwardRefInput` component.
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
