@@ -467,6 +467,74 @@ const MyComponent = forwardRef<HTMLElement, MyComponentProps>((props, ref) => {
       <p>Count: {count}</p>
       <button onClick={handleIncrement}>Increment</button
 
+
+## use forwardRef
+
+The `use forwardRef` hook is used to create a ref that can be passed to a DOM element. This is useful when you need to access the DOM node from a React component.
+
+```typescript
+import { forwardRef, useRef } from 'react';
+
+const MyComponent = () => {
+  const inputRef = useRef(null);
+
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    console.log(event.target.value);
+  };
+
+  return (
+    <div>
+      <input
+        type="text"
+        value={inputValue}
+        onChange={handleInputChange}
+        ref={inputRef}
+      />
+    </div>
+  );
+};
+
+const MyComponentWithForwardRef = forwardRef<HTMLInputElement, HTMLInputElement>((props, ref) => {
+  return (
+    <div>
+      <input
+        type="text"
+        value={props.value}
+        onChange={props.onChange}
+        ref={ref}
+      />
+    </div>
+  );
+});
+
+const MyComponentWithForwardRef = forwardRef<HTMLInputElement, HTMLInputElement>((props, ref) => {
+  const inputRef = useRef(null);
+
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    console.log(event.target.value);
+  };
+
+  return (
+    <div>
+      <input
+        type="text"
+        value={props.value}
+        onChange={props.onChange}
+        ref={ref}
+      />
+    </div>
+  );
+});
+```
+
+## Best Practices
+
+*   Use `use forwardRef` when you need to access the DOM node from a React component.
+*   Use `forwardRef` to create a ref that can be passed to a DOM element.
+*   Use `useRef` to create a ref that can be used in a functional component.
+*   Use `forwardRef` to create a ref that can be used in a functional component.
+*   Use `useRef` to create a ref that can be used in a functional component.
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
