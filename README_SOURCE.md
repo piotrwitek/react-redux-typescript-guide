@@ -621,6 +621,67 @@ const App = () => {
 };
 ```
 
+
+## How to use forwardRef
+
+### Basic Usage
+
+```typescript
+import React, { forwardRef } from 'react';
+
+const MyComponent = React.forwardRef((props, ref) => {
+  return <div ref={ref} {...props} />;
+});
+
+const App = () => {
+  return (
+    <div>
+      <MyComponent ref={(node) => console.log(node)} />
+    </div>
+  );
+};
+```
+
+### Using forwardRef with a DOM Element
+
+```typescript
+import React, { forwardRef } from 'react';
+
+const MyComponent = React.forwardRef((props, ref) => {
+  return <div ref={ref} {...props} />;
+});
+
+const App = () => {
+  return (
+    <div>
+      <MyComponent ref={(node) => console.log(node)} />
+    </div>
+  );
+};
+```
+
+### Using forwardRef with a Custom Component
+
+```typescript
+import React, { forwardRef } from 'react';
+
+const MyComponent = React.forwardRef((props, ref) => {
+  return <div ref={ref} {...props} />;
+});
+
+const CustomComponent = React.forwardRef((props, ref) => {
+  return <MyComponent ref={ref} {...props} />;
+});
+
+const App = () => {
+  return (
+    <div>
+      <CustomComponent ref={(node) => console.log(node)} />
+    </div>
+  );
+};
+```
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
