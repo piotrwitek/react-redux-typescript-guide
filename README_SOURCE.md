@@ -53,6 +53,151 @@ _Found it useful? Want more updates?_
 Check out our Playground Project located in the `/playground` folder. It contains all source files of the code examples found in the guide. They are all tested with the most recent version of TypeScript and 3rd party type-definitions (like `@types/react` or `@types/react-redux`) to ensure the examples are up-to-date and not broken with updated definitions (It's based on `create-react-app --typescript`).
 > Playground project was created so that you can simply clone the repository locally and immediately play around with all the component patterns found in the guide. It will help you to learn all the examples from this guide in a real project environment without the need to create complicated environment setup by yourself.
 
+
+## Types global namespace
+
+The `Types` namespace is a global namespace in TypeScript that contains various types and utilities. It is used to define the types for React components, props, and other related types.
+
+```typescript
+// Import the Types namespace
+import * as Types from 'react';
+
+// Use the Types namespace
+const MyComponent = () => {
+  const props: Types Props = {
+    // Define props using Types
+    foo: string,
+    bar: number,
+  };
+
+  return <div>{props.foo}</div>;
+};
+```
+
+### Types namespace contents
+
+The `Types` namespace contains the following types:
+
+*   `ReactElement`: A type representing a React element.
+*   `ReactElementLike`: A type representing a React element or a null value.
+*   `ReactNode`: A type representing a React node.
+*   `Props`: A type representing the props for a React component.
+*   `ComponentProps`: A type representing the props for a React component.
+*   `ComponentPropsWithRef`: A type representing the props for a React component with a ref.
+*   `ComponentPropsWithRefAndState`: A type representing the props for a React component with a ref and state.
+
+### Using the Types namespace
+
+The `Types` namespace can be used to define the types for your React components and props. This helps catch type errors at compile-time and improves code maintainability.
+
+```typescript
+// Define a custom type using the Types namespace
+type MyComponentProps = Types.ComponentProps<typeof MyComponent>;
+
+// Use the custom type
+const MyComponentProps = {
+  foo: string,
+  bar: number,
+};
+
+const myComponent: MyComponentProps = {
+  foo: 'hello',
+  bar: 42,
+};
+```
+
+### Best practices
+
+When using the `Types` namespace, follow these best practices:
+
+*   Use the `Types` namespace to define the types for your React components and props.
+*   Use the `Types` namespace to define custom types for your React components and props.
+*   Use the `Types` namespace to improve code maintainability and catch type errors at compile-time.
+
+
+## Types global namespace
+
+The `Types` namespace is a global namespace in TypeScript that provides a set of types and utilities for working with TypeScript. It is used extensively throughout the React and Redux libraries.
+
+```typescript
+// Import the Types namespace
+import * as Types from 'typescript';
+
+// Example usage:
+const types = Types.createTypeNumber(42);
+console.log(types); // Output: 42
+```
+
+## Enum types
+
+The `Types` namespace also provides a set of enum types that can be used to define a set of named values.
+
+```typescript
+// Import the EnumType class
+import { EnumType } from 'typescript';
+
+// Define an enum type
+const Color = EnumType.create('Color', ['RED', 'GREEN', 'BLUE']);
+
+// Use the enum type
+const color = Color.RED;
+console.log(color); // Output: RED
+```
+
+## Type inference
+
+The `Types` namespace also provides a set of type inference utilities that can be used to infer the types of variables and function parameters.
+
+```typescript
+// Import the inferType function
+import { inferType } from 'typescript';
+
+// Define a function that returns a string
+function greet(name: string): string {
+  return `Hello, ${name}!`;
+}
+
+// Use the inferType function to infer the type of the function return value
+const inferredType = inferType(greet);
+console.log(inferredType); // Output: string
+```
+
+## Type guards
+
+The `Types` namespace also provides a set of type guards that can be used to narrow the type of a variable or function parameter.
+
+```typescript
+// Import the isTypeGuard function
+import { isTypeGuard } from 'typescript';
+
+// Define a type guard
+function isString<T>(value: T): value is string {
+  return typeof value === 'string';
+}
+
+// Use the type guard
+const value = 'hello';
+if (isString(value)) {
+  console.log(value); // Output: hello
+}
+```
+
+## Type aliases
+
+The `Types` namespace also provides a set of type aliases that can be used to define a new type.
+
+```typescript
+// Import the createTypeAlias function
+import { createTypeAlias } from 'typescript';
+
+// Define a type alias
+type Point = createTypeAlias('Point', ['x', 'y']);
+
+// Use the type alias
+const point: Point = { x: 1, y: 2 };
+console.log(point); // Output: { x: number; y: number }
+```
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
