@@ -535,6 +535,92 @@ const MyComponentWithForwardRef = forwardRef<HTMLInputElement, HTMLInputElement>
 *   Use `forwardRef` to create a ref that can be used in a functional component.
 *   Use `useRef` to create a ref that can be used in a functional component.
 
+
+## How to use forwardRef
+
+### Basic Usage
+
+```typescript
+import React, { forwardRef } from 'react';
+
+interface InputProps {
+  type: string;
+  value: string;
+}
+
+const Input: React.FC<InputProps> = React.forwardRef((props, ref) => {
+  return (
+    <input
+      type={props.type}
+      value={props.value}
+      ref={ref}
+    />
+  );
+});
+
+const App = () => {
+  return (
+    <div>
+      <Input type="text" value="Hello World" />
+    </div>
+  );
+};
+```
+
+### Using forwardRef with a custom component
+
+```typescript
+import React, { forwardRef } from 'react';
+
+interface ButtonProps {
+  children: React.ReactNode;
+  onClick: () => void;
+}
+
+const Button: React.FC<ButtonProps> = React.forwardRef((props, ref) => {
+  return (
+    <button
+      onClick={props.onClick}
+      ref={ref}
+    >
+      {props.children}
+    </button>
+  );
+});
+
+const App = () => {
+  return (
+    <div>
+      <Button onClick={() => console.log('Button clicked!')}>Click me!</Button>
+    </div>
+  );
+};
+```
+
+### Using forwardRef with a DOM element
+
+```typescript
+import React, { forwardRef } from 'react';
+
+interface DivProps {
+  children: React.ReactNode;
+}
+
+const Div: React.FC<DivProps> = React.forwardRef((props, ref) => {
+  return <div ref={ref}>{props.children}</div>;
+});
+
+const App = () => {
+  return (
+    <div>
+      <Div>
+        <p>Hello World!</p>
+      </Div>
+    </div>
+  );
+};
+```
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
