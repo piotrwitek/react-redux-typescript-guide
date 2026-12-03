@@ -160,6 +160,66 @@ try {
 }
 ```
 
+
+## Update react-styleguidist website
+
+### Overview
+
+The `Update` API is used to update the configuration of a `Styleguide` instance.
+
+```typescript
+import { Styleguide } from 'react-styleguidist';
+
+const styleguide = new Styleguide({
+  update: {
+    // Update API options
+  },
+});
+```
+
+### Update API Options
+
+The `update` option accepts an object with the following properties:
+
+```typescript
+{
+  // Update API options
+  update: {
+    // Update API options
+    // Example:
+    update: {
+      // Update the theme
+      theme: {
+        primary: 'blue',
+      },
+    },
+  },
+}
+```
+
+### Example Usage
+
+```typescript
+import { Styleguide } from 'react-styleguidist';
+
+const styleguide = new Styleguide({
+  update: {
+    update: {
+      theme: {
+        primary: 'blue',
+      },
+    },
+  },
+});
+
+// Render the updated styleguide
+styleguide.render();
+```
+
+### API Documentation
+
+For more information on the `Update` API, please refer to the [official documentation](https://react-styleguidist.js.org/api/update).
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
