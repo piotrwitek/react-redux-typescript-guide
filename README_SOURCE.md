@@ -53,6 +53,166 @@ _Found it useful? Want more updates?_
 Check out our Playground Project located in the `/playground` folder. It contains all source files of the code examples found in the guide. They are all tested with the most recent version of TypeScript and 3rd party type-definitions (like `@types/react` or `@types/react-redux`) to ensure the examples are up-to-date and not broken with updated definitions (It's based on `create-react-app --typescript`).
 > Playground project was created so that you can simply clone the repository locally and immediately play around with all the component patterns found in the guide. It will help you to learn all the examples from this guide in a real project environment without the need to create complicated environment setup by yourself.
 
+
+## Factory types for connect props
+
+```typescript
+import { connect } from 'react-redux';
+import { Map } from 'immutable';
+
+// Define a factory function that returns a connected component
+const connectFactory = <T, U>(mapStateToProps: Map<string, any> | ((state: T) => any), mapDispatchToProps: Map<string, any> | ((dispatch: any) => any)) => {
+  return (WrappedComponent: any) => {
+    const ConnectedComponent = connect(mapStateToProps, mapDispatchToProps)(WrappedComponent);
+    return ConnectedComponent;
+  };
+};
+
+// Define a factory function that returns a connected component with type checking
+const connectFactoryTypeChecked = <T, U>(mapStateToProps: Map<string, any> | ((state: T) => any), mapDispatchToProps: Map<string, any> | ((dispatch: any) => any)) => {
+  return (WrappedComponent: any) => {
+    const ConnectedComponent = connect(mapStateToProps, mapDispatchToProps)(WrappedComponent);
+    return ConnectedComponent as any;
+  };
+};
+
+// Example usage
+const mapStateToProps = (state: any) => {
+  return {
+    count: state.count,
+  };
+};
+
+const mapDispatchToProps = (dispatch: any) => {
+  return {
+    increment: () => dispatch(increment()),
+  };
+};
+
+const ConnectedComponent = connectFactoryTypeChecked(mapStateToProps, mapDispatchToProps)(MyComponent);
+
+// Using the factory function with type checking
+const ConnectedComponentTypeChecked = connectFactoryTypeChecked(mapStateToProps, mapDispatchToProps)(MyComponent);
+```
+
+## Using the `connect` function with type checking
+
+```typescript
+import { connect } from 'react-redux';
+import { Map } from 'immutable';
+
+// Define a connected component with type checking
+const ConnectedComponent = connect<Map<string, any>, Map<string, any>>(mapStateToProps, mapDispatchToProps) as any;
+
+// Example usage
+const mapStateToProps = (state: any) => {
+  return {
+    count: state.count,
+  };
+};
+
+const mapDispatchToProps = (dispatch: any) => {
+  return {
+    increment: () => dispatch(increment()),
+  };
+};
+
+const ConnectedComponent = connect(mapStateToProps, mapDispatchToProps)(MyComponent);
+```
+
+## Using the `connect` function without type checking
+
+```typescript
+import { connect } from 'react-redux';
+import { Map } from 'immutable';
+
+// Define a connected component without type checking
+const ConnectedComponent = connect(mapStateToProps, mapDispatchToProps)(MyComponent);
+
+// Example usage
+const mapStateToProps = (state: any) => {
+  return {
+    count: state.count,
+  };
+};
+
+const mapDispatchToProps = (dispatch: any) => {
+  return {
+    increment: () => dispatch(increment()),
+  };
+};
+
+const ConnectedComponent = connect(mapStateToProps, mapDispatchToProps)(MyComponent);
+```
+
+
+## Factory types for connect props
+
+```typescript
+import { connect } from 'react-redux';
+import { Dispatch } from 'redux';
+
+// Define a factory function for connect props
+const connectFactory = <T extends { [P in keyof S]?: S[P] }, S extends { [P in keyof T]?: T[P] }>(
+  mapState: (state: S) => T,
+  mapDispatch: (dispatch: Dispatch) => T,
+  mergeProps: (state: S, dispatch: Dispatch, ownProps: T) => T
+): (Component: React.ComponentType<S>) => React.ComponentType<T> => {
+  return (Component: React.ComponentType<S>) => {
+    const EnhancedComponent = connect(
+      mapState,
+      mapDispatch,
+      mergeProps
+    )(Component);
+
+    return EnhancedComponent;
+  };
+};
+
+// Example usage
+const MyComponent = connectFactory(
+  (state) => ({ foo: state.bar }),
+  (dispatch) => ({ baz: dispatch('qux') }),
+  (state, dispatch, ownProps) => ({ quux: ownProps.foo, quuz: ownProps.baz })
+)(MyComponent);
+```
+
+## Using connectFactory with Higher-Order Components (HOCs)
+
+```typescript
+// Define a HOC that wraps the component with some additional props
+const withAdditionalProps = (WrappedComponent: React.ComponentType<S>) => {
+  return (props: S) => {
+    return <WrappedComponent {...props} additionalProp="value" />;
+  };
+};
+
+// Use connectFactory with the HOC
+const ConnectedComponent = connectFactory(
+  (state) => ({ foo: state.bar }),
+  (dispatch) => ({ baz: dispatch('qux') }),
+  (state, dispatch, ownProps) => ({ quux: ownProps.foo, quuz: ownProps.baz })
+)(withAdditionalProps(MyComponent));
+```
+
+## Using connectFactory with React Higher-Order Components (HOCs)
+
+```typescript
+// Define a React HOC that wraps the component with some additional props
+const withAdditionalProps = (WrappedComponent: React.ComponentType<S>) => {
+  return (props: S) => {
+    return <WrappedComponent {...props} additionalProp="value" />;
+  };
+};
+
+// Use connectFactory with the React HOC
+const ConnectedComponent = connectFactory(
+  (state) => ({ foo: state.bar }),
+  (dispatch) => ({ baz: dispatch('qux') }),
+  (state, dispatch, ownProps) => ({ quux: ownProps.foo, quuz: ownProps.baz })
+)(withAdditionalProps(MyComponent));
+```
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
