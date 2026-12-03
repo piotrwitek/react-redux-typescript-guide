@@ -53,6 +53,85 @@ _Found it useful? Want more updates?_
 Check out our Playground Project located in the `/playground` folder. It contains all source files of the code examples found in the guide. They are all tested with the most recent version of TypeScript and 3rd party type-definitions (like `@types/react` or `@types/react-redux`) to ensure the examples are up-to-date and not broken with updated definitions (It's based on `create-react-app --typescript`).
 > Playground project was created so that you can simply clone the repository locally and immediately play around with all the component patterns found in the guide. It will help you to learn all the examples from this guide in a real project environment without the need to create complicated environment setup by yourself.
 
+
+## Selectors in the playground
+
+The `Selectors` API is a utility for creating selectors, which are functions that take the global state as an argument and return a specific piece of data.
+
+```typescript
+// Example of a simple selector
+function selectUsername(state: any) {
+  return state.username;
+}
+
+// Example of a selector that uses the `select` function
+function selectPosts(state: any) {
+  return state.posts;
+}
+
+// Example of a selector that uses the `select` function and returns an array
+function selectPostsList(state: any) {
+  return state.posts.map(post => post.title);
+}
+```
+
+## Using the `select` function
+
+The `select` function is a utility function that takes a selector function and returns the result of calling that function with the global state.
+
+```typescript
+// Example of using the `select` function
+function selectPosts(state: any) {
+  return state.posts;
+}
+
+const posts = select(state, selectPosts);
+```
+
+## Creating a selector
+
+To create a selector, you need to define a function that takes the global state as an argument and returns the desired data.
+
+```typescript
+// Example of creating a selector
+function selectUsername(state: any) {
+  return state.username;
+}
+
+// Example of using the `select` function with the created selector
+function selectPosts(state: any) {
+  return state.posts;
+}
+
+const username = select(state, selectUsername);
+const posts = select(state, selectPosts);
+```
+
+## Using the `select` function with an array
+
+Selectors can also be used with arrays.
+
+```typescript
+// Example of using the `select` function with an array
+function selectPostsList(state: any) {
+  return state.posts.map(post => post.title);
+}
+
+const postsList = select(state, selectPostsList);
+```
+
+## Best practices
+
+*   Use meaningful names for your selectors.
+*   Use the `select` function to create a new selector.
+*   Use the `select` function to call a selector with the global state.
+
+## Common issues
+
+*   Make sure to import the `select` function from the `@reduxjs/toolkit` library.
+*   Make sure to use the correct type for the global state.
+*   Make sure to handle errors properly.
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
