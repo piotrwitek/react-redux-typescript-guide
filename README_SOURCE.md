@@ -145,6 +145,74 @@ const mapDispatchToProps = (dispatch: any) => {
 const ConnectedComponent = connect(mapStateToProps, mapDispatchToProps)(MyComponent);
 ```
 
+
+## Factory types for connect props
+
+```typescript
+import { connect } from 'react-redux';
+import { Dispatch } from 'redux';
+
+// Define a factory function for connect props
+const connectFactory = <T extends { [P in keyof S]?: S[P] }, S extends { [P in keyof T]?: T[P] }>(
+  mapState: (state: S) => T,
+  mapDispatch: (dispatch: Dispatch) => T,
+  mergeProps: (state: S, dispatch: Dispatch, ownProps: T) => T
+): (Component: React.ComponentType<S>) => React.ComponentType<T> => {
+  return (Component: React.ComponentType<S>) => {
+    const EnhancedComponent = connect(
+      mapState,
+      mapDispatch,
+      mergeProps
+    )(Component);
+
+    return EnhancedComponent;
+  };
+};
+
+// Example usage
+const MyComponent = connectFactory(
+  (state) => ({ foo: state.bar }),
+  (dispatch) => ({ baz: dispatch('qux') }),
+  (state, dispatch, ownProps) => ({ quux: ownProps.foo, quuz: ownProps.baz })
+)(MyComponent);
+```
+
+## Using connectFactory with Higher-Order Components (HOCs)
+
+```typescript
+// Define a HOC that wraps the component with some additional props
+const withAdditionalProps = (WrappedComponent: React.ComponentType<S>) => {
+  return (props: S) => {
+    return <WrappedComponent {...props} additionalProp="value" />;
+  };
+};
+
+// Use connectFactory with the HOC
+const ConnectedComponent = connectFactory(
+  (state) => ({ foo: state.bar }),
+  (dispatch) => ({ baz: dispatch('qux') }),
+  (state, dispatch, ownProps) => ({ quux: ownProps.foo, quuz: ownProps.baz })
+)(withAdditionalProps(MyComponent));
+```
+
+## Using connectFactory with React Higher-Order Components (HOCs)
+
+```typescript
+// Define a React HOC that wraps the component with some additional props
+const withAdditionalProps = (WrappedComponent: React.ComponentType<S>) => {
+  return (props: S) => {
+    return <WrappedComponent {...props} additionalProp="value" />;
+  };
+};
+
+// Use connectFactory with the React HOC
+const ConnectedComponent = connectFactory(
+  (state) => ({ foo: state.bar }),
+  (dispatch) => ({ baz: dispatch('qux') }),
+  (state, dispatch, ownProps) => ({ quux: ownProps.foo, quuz: ownProps.baz })
+)(withAdditionalProps(MyComponent));
+```
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
