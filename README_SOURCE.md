@@ -324,6 +324,61 @@ function MyComponent() {
 
 In this example, we use `useRef` to create a ref for the input element. We then use `forwardRef` to create a new ref that can be forwarded to the `forwardRefInput` component. The `forwardRefInput` component receives the `inputProps` and `ref` as props, and uses them to create an input element. The `ref` prop is used to forward the ref to the input element, allowing us to access it in the `forwardRefInput` component.
 
+
+## use forwardRef
+
+The `use forwardRef` hook is used to create a ref that can be passed to a DOM element. It is used to forward the ref from a parent component to a child component.
+
+```typescript
+import { forwardRef, useRef } from 'react';
+
+function MyComponent() {
+  const inputRef = useRef(null);
+
+  const MyInput = forwardRef<HTMLInputElement, HTMLInputElement>((ref, props) => {
+    return <input ref={ref} {...props} />;
+  });
+
+  return (
+    <div>
+      <MyInput type="text" ref={inputRef} />
+      <MyInput type="password" />
+    </div>
+  );
+}
+```
+
+In this example, `MyInput` is a component that uses `use forwardRef` to create a ref that can be passed to the `input` element. The `ref` prop is used to forward the ref from the parent component (`MyComponent`) to the child component (`MyInput`). The `inputRef` variable is used to store the ref in the parent component, and it is then passed to the child component as a prop. The `MyInput` component uses the `ref` prop to access the DOM element.
+
+## use forwardRef with React Hooks
+
+You can also use `use forwardRef` with React Hooks to create a ref that can be used with hooks like `useEffect` or `useCallback`.
+
+```typescript
+import { forwardRef, useRef, useEffect } from 'react';
+
+function MyComponent() {
+  const inputRef = useRef(null);
+
+  const MyInput = forwardRef<HTMLInputElement, HTMLInputElement>((ref, props) => {
+    useEffect(() => {
+      console.log(ref.current);
+    }, [props]);
+
+    return <input ref={ref} {...props} />;
+  });
+
+  return (
+    <div>
+      <MyInput type="text" ref={inputRef} />
+      <MyInput type="password" />
+    </div>
+  );
+}
+```
+
+In this example, `MyInput` uses `useEffect` to log the current value of the ref to the console whenever the props change. The `ref` prop is used to access the DOM element, and it is passed to the `useEffect` hook as an argument. The `useEffect` hook is used to create a side effect that runs when the props change, and it is used to log the current value of the ref to the console.
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
