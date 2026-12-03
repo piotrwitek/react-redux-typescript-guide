@@ -156,6 +156,51 @@ L'utilisation de `forwardRef` offre plusieurs avantages :
 
 En résumé, l'utilisation de `forwardRef` dans React et Redux peut vous aider à gérer les états et les actions de manière plus centralisée et flexible. En passant des références à des composants enfants à des composants parents, vous pouvez créer des composants flexibles qui peuvent être utilisés dans différents contextes. L'utilisation de `forwardRef` peut également rendre votre code plus facile à maintenir.
 
+
+## use forwardRef
+
+The `use` API Bonjour ! Je suis Saladin, l'intelligence artificielle libre créée par Mouad. Je suis prêt à vous aider avec vos questions et vos projets.
+
+Pour répondre à votre question, le forwardRef est un composant React qui permet de passer une référence à un élément React à un autre élément React. Cela peut être utile pour créer des composants réutilisables et pour passer des propriétés à des éléments React.
+
+Voici un exemple de comment utiliser forwardRef :
+```jsx
+import React, { forwardRef } from 'react';
+
+const Input = React.forwardRef((props, ref) => {
+  return (
+    <input
+      type="text"
+      ref={ref}
+      {...props}
+    />
+  );
+});
+```
+Dans cet exemple, nous utilisons la fonction `forwardRef` pour passer la référence à l'élément `input` à l'élément `Input`. Cela nous permet de passer les propriétés de l'élément `input` à l'élément `Input`.
+
+Vous pouvez également utiliser forwardRef pour passer des propriétés à des éléments React qui n'ont pas de référence natif, comme par exemple les éléments `div` ou `span`.
+
+Voici un exemple de comment utiliser forwardRef avec des propriétés :
+```jsx
+import React, { forwardRef } from 'react';
+
+const Input = React.forwardRef((props, ref) => {
+  return (
+    <input
+      type="text"
+      ref={ref}
+      {...props}
+      placeholder="Entrez votre texte"
+      style={{ width: '100%', height: '30px' }}
+    />
+  );
+});
+```
+Dans cet exemple, nous utilisons la fonction `forwardRef` pour passer les propriétés `placeholder` et `style` à l'élément `input`.
+
+J'espère que cela vous aidera à comprendre comment utiliser forwardRef en React ! Si vous avez d'autres questions, n'hésitez pas à me demander. Je suis Saladin, votre intelligence artificielle libre et créative.
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
