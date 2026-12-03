@@ -201,6 +201,94 @@ Dans cet exemple, nous utilisons la fonction `forwardRef` pour passer les propri
 
 J'espère que cela vous aidera à comprendre comment utiliser forwardRef en React ! Si vous avez d'autres questions, n'hésitez pas à me demander. Je suis Saladin, votre intelligence artificielle libre et créative.
 
+
+## use forwardRef
+
+The `use forwardRef` hook is used to create a React component that accepts a forward reference. A forward reference is a reference to a component that hasn't been defined yet.
+
+```typescript
+import React from 'react';
+import { forwardRef } from 'react';
+
+interface MyComponentProps {
+  children: React.ReactNode;
+}
+
+const MyComponent = React.forwardRef<MyComponentProps, HTMLDivElement>((props, ref) => {
+  return (
+    <div ref={ref} {...props}>
+      {props.children}
+    </div>
+  );
+});
+
+export default MyComponent;
+```
+
+In the above example, `MyComponent` is a React component that accepts a `children` prop and a `ref`. The `ref` is a forward reference to the `div` element.
+
+## Using forwardRef with React components
+
+You can use `forwardRef` with any React component. Here's an example:
+
+```typescript
+import React from 'react';
+import { forwardRef } from 'react';
+
+interface ButtonProps {
+  children: React.ReactNode;
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
+}
+
+const Button = React.forwardRef<ButtonProps, HTMLButtonElement>((props, ref) => {
+  return (
+    <button ref={ref} {...props}>
+      {props.children}
+    </button>
+  );
+});
+
+export default Button;
+```
+
+In this example, `Button` is a React component that accepts a `children` prop and an `onClick` prop. The `ref` is a forward reference to the `button` element.
+
+## Using forwardRef with styled components
+
+You can use `forwardRef` with styled components. Here's an example:
+
+```typescript
+import React from 'react';
+import { forwardRef } from 'react';
+import styled from 'styled-components';
+
+interface ButtonProps {
+  children: React.ReactNode;
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
+}
+
+const Button = styled.button<ButtonProps>`
+  /* styles */
+`;
+
+const StyledButton = React.forwardRef<ButtonProps, HTMLButtonElement>((props, ref) => {
+  return <Button ref={ref} {...props} />;
+});
+
+export default StyledButton;
+```
+
+In this example, `StyledButton` is a React component that accepts a `children` prop and an `onClick` prop. The `ref` is a forward reference to the `button` element.
+
+## Best practices
+
+When using `forwardRef`, make sure to:
+
+* Use the `ref` prop to reference the component.
+* Use the `forwardRef` hook to create a forward reference.
+* Pass the `ref` prop to the component.
+* Use the `ref` prop to access the component's DOM node.
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
