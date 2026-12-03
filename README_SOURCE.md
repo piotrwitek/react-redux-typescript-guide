@@ -53,6 +53,66 @@ _Found it useful? Want more updates?_
 Check out our Playground Project located in the `/playground` folder. It contains all source files of the code examples found in the guide. They are all tested with the most recent version of TypeScript and 3rd party type-definitions (like `@types/react` or `@types/react-redux`) to ensure the examples are up-to-date and not broken with updated definitions (It's based on `create-react-app --typescript`).
 > Playground project was created so that you can simply clone the repository locally and immediately play around with all the component patterns found in the guide. It will help you to learn all the examples from this guide in a real project environment without the need to create complicated environment setup by yourself.
 
+
+## safely access instance properties declared in a class component with createRef
+
+When using `createRef` in a class component, it's essential to safely access instance properties to avoid potential memory leaks or unexpected behavior.
+
+```typescript
+import React, { useRef, useEffect } from 'react';
+
+class MyComponent extends React.Component {
+  private myRef: React.RefObject<any>;
+
+  constructor(props: any) {
+    super(props);
+    this.myRef = useRef(null);
+  }
+
+  componentDidMount() {
+    // Safely access instance property
+    const myInstanceProperty = this.myRef.current?.myProperty;
+    if (myInstanceProperty) {
+      console.log(myInstanceProperty);
+    }
+  }
+
+  render() {
+    return (
+      <div>
+        <button onClick={() => this.myRef.current?.myMethod()}>Click me</button>
+      </div>
+    );
+  }
+}
+```
+
+In the example above, we use the `useRef` hook to create a reference to an instance property `myProperty`. We then safely access this property in the `componentDidMount` method using the optional chaining operator (`?.`) to avoid potential null or undefined errors.
+
+```typescript
+// Incorrect way to access instance property
+const myInstanceProperty = this.myRef.current.myProperty;
+if (myInstanceProperty) {
+  console.log(myInstanceProperty);
+}
+```
+
+This approach can lead to memory leaks or unexpected behavior if the component is unmounted or re-rendered before the instance property is updated.
+
+## Best Practice
+
+To safely access instance properties declared in a class component with `createRef`, always use the optional chaining operator (`?.`) to check for null or undefined values.
+
+```typescript
+// Safest way to access instance property
+const myInstanceProperty = this.myRef.current?.myProperty;
+if (myInstanceProperty) {
+  console.log(myInstanceProperty);
+}
+```
+
+By following this best practice, you can ensure that your code is safe and reliable when working with instance properties in class components with `createRef`.
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
