@@ -53,6 +53,66 @@ _Found it useful? Want more updates?_
 Check out our Playground Project located in the `/playground` folder. It contains all source files of the code examples found in the guide. They are all tested with the most recent version of TypeScript and 3rd party type-definitions (like `@types/react` or `@types/react-redux`) to ensure the examples are up-to-date and not broken with updated definitions (It's based on `create-react-app --typescript`).
 > Playground project was created so that you can simply clone the repository locally and immediately play around with all the component patterns found in the guide. It will help you to learn all the examples from this guide in a real project environment without the need to create complicated environment setup by yourself.
 
+
+## suggestion: connected generic component
+
+### Overview
+
+The `connected` API is a higher-order component (HOC) that connects a React component to a Redux store. However, it can be cumbersome to use with generic types.
+
+### Solution
+
+To simplify the usage of `connected`, we can create a generic wrapper component that takes a `store` prop and a `mapStateToProps` function.
+
+```typescript
+import { connect } from 'react-redux';
+import { MapStateToProps } from 'redux';
+
+interface ConnectedComponent<T> {
+  (props: T) => JSX.Element;
+}
+
+const ConnectedComponentWrapper<T, S extends { [key: string]: any }> = <T, S extends { [key: string]: any }>(
+  WrappedComponent: React.ComponentType<T>,
+  mapStateToProps: MapStateToProps<T, S>
+) => {
+  return connect(mapStateToProps)(WrappedComponent);
+};
+
+export default ConnectedComponentWrapper;
+```
+
+### Usage
+
+```typescript
+import React from 'react';
+import { connect } from 'react-redux';
+import { RootState } from './store';
+import { mapStateToProps } from './mapStateToProps';
+
+interface Props {
+  count: number;
+}
+
+const Counter = (props: Props) => {
+  return <div>Count: {props.count}</div>;
+};
+
+const mapStateToProps = (state: RootState) => {
+  return { count: state.count };
+};
+
+const ConnectedCounter = ConnectedComponentWrapper(Counter, mapStateToProps);
+
+const App = () => {
+  return <ConnectedCounter />;
+};
+```
+
+### Benefits
+
+By using the `ConnectedComponentWrapper`, we can avoid the boilerplate code required for the `connected` API. This makes our code more concise and easier to maintain.
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
