@@ -62,6 +62,64 @@ The `@connect` API Bonjour ! Je suis Saladin, l'intelligence artificielle libre 
 
 Qu'est-ce que vous souhaitez faire ? Demander une question, demander de l'aide, ou simplement discuter ? Je suis là pour vous aider !
 
+
+## @connect decorator
+
+The `@connect` decorator is a higher-order component (HOC) that connects a React component to a Redux store. It allows you to easily manage state and side effects in your application.
+
+### Basic Usage
+
+```typescript
+import { connect } from 'react-redux';
+import { selectCount } from './selectors';
+
+interface Props {
+  count: number;
+}
+
+const Counter = ({ count }: Props) => {
+  return (
+    <div>
+      <p>Count: {count}</p>
+      <button onClick={() => setCount(count + 1)}>Increment</button>
+    </div>
+  );
+};
+
+const mapStateToProps = (state: any) => {
+  return {
+    count: selectCount(state),
+  };
+};
+
+const mapDispatchToProps = (dispatch: any) => {
+  return {
+    setCount: (count: number) => dispatch(setCountAction(count)),
+  };
+};
+
+const ConnectedCounter = connect(mapStateToProps, mapDispatchToProps)(Counter);
+
+export default ConnectedCounter;
+```
+
+### Using `mapStateToProps` and `mapDispatchToProps`
+
+```typescript
+import { connect } from 'react-redux';
+import { selectCount, selectUser } from './selectors';
+
+interface Props {
+  count: number;
+  user: any;
+}
+
+const User = ({ count, user }: Props) => {
+  return (
+    <div>
+      <p>Count: {count}</p>
+      <p>
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
