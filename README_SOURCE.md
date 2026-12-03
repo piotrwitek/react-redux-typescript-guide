@@ -114,6 +114,90 @@ When using the `Types` namespace, follow these best practices:
 *   Use the `Types` namespace to define custom types for your React components and props.
 *   Use the `Types` namespace to improve code maintainability and catch type errors at compile-time.
 
+
+## Types global namespace
+
+The `Types` namespace is a global namespace in TypeScript that provides a set of types and utilities for working with TypeScript. It is used extensively throughout the React and Redux libraries.
+
+```typescript
+// Import the Types namespace
+import * as Types from 'typescript';
+
+// Example usage:
+const types = Types.createTypeNumber(42);
+console.log(types); // Output: 42
+```
+
+## Enum types
+
+The `Types` namespace also provides a set of enum types that can be used to define a set of named values.
+
+```typescript
+// Import the EnumType class
+import { EnumType } from 'typescript';
+
+// Define an enum type
+const Color = EnumType.create('Color', ['RED', 'GREEN', 'BLUE']);
+
+// Use the enum type
+const color = Color.RED;
+console.log(color); // Output: RED
+```
+
+## Type inference
+
+The `Types` namespace also provides a set of type inference utilities that can be used to infer the types of variables and function parameters.
+
+```typescript
+// Import the inferType function
+import { inferType } from 'typescript';
+
+// Define a function that returns a string
+function greet(name: string): string {
+  return `Hello, ${name}!`;
+}
+
+// Use the inferType function to infer the type of the function return value
+const inferredType = inferType(greet);
+console.log(inferredType); // Output: string
+```
+
+## Type guards
+
+The `Types` namespace also provides a set of type guards that can be used to narrow the type of a variable or function parameter.
+
+```typescript
+// Import the isTypeGuard function
+import { isTypeGuard } from 'typescript';
+
+// Define a type guard
+function isString<T>(value: T): value is string {
+  return typeof value === 'string';
+}
+
+// Use the type guard
+const value = 'hello';
+if (isString(value)) {
+  console.log(value); // Output: hello
+}
+```
+
+## Type aliases
+
+The `Types` namespace also provides a set of type aliases that can be used to define a new type.
+
+```typescript
+// Import the createTypeAlias function
+import { createTypeAlias } from 'typescript';
+
+// Define a type alias
+type Point = createTypeAlias('Point', ['x', 'y']);
+
+// Use the type alias
+const point: Point = { x: 1, y: 2 };
+console.log(point); // Output: { x: number; y: number }
+```
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
