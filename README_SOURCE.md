@@ -379,6 +379,94 @@ function MyComponent() {
 
 In this example, `MyInput` uses `useEffect` to log the current value of the ref to the console whenever the props change. The `ref` prop is used to access the DOM element, and it is passed to the `useEffect` hook as an argument. The `useEffect` hook is used to create a side effect that runs when the props change, and it is used to log the current value of the ref to the console.
 
+
+## use forwardRef
+
+The `use forwardRef` hook is used to create a ref that can be passed to a DOM element. This is useful when you want to use a React component in a way that doesn't involve a DOM element, such as when using a custom component in a server-side rendered (SSR) application.
+
+```typescript
+import { forwardRef, useRef, useState } from 'react';
+
+interface MyComponentProps {
+  children: React.ReactNode;
+}
+
+const MyComponent = forwardRef<HTMLElement, MyComponentProps>((props, ref) => {
+  const [count, setCount] = useState(0);
+
+  const handleIncrement = () => {
+    setCount(count + 1);
+  };
+
+  return (
+    <div>
+      <p>Count: {count}</p>
+      <button onClick={handleIncrement}>Increment</button>
+      <p>Ref: {ref}</p>
+    </div>
+  );
+});
+
+export default MyComponent;
+```
+
+In the example above, `MyComponent` is a functional component that uses the `forwardRef` hook to create a ref that can be passed to the component. The ref is then used to display the value of the `ref` prop in the component.
+
+## Creating a ref with use forwardRef
+
+You can also use the `use forwardRef` hook to create a ref that can be used in a functional component.
+
+```typescript
+import { forwardRef, useRef } from 'react';
+
+interface MyComponentProps {
+  children: React.ReactNode;
+}
+
+const MyComponent = forwardRef<HTMLElement, MyComponentProps>((props, ref) => {
+  const [count, setCount] = useState(0);
+
+  const handleIncrement = () => {
+    setCount(count + 1);
+  };
+
+  return (
+    <div>
+      <p>Count: {count}</p>
+      <button onClick={handleIncrement}>Increment</button>
+      <p>Ref: {ref}</p>
+    </div>
+  );
+});
+
+export default MyComponent;
+```
+
+In this example, the `use forwardRef` hook is used to create a ref that can be passed to the component. The ref is then used to display the value of the `ref` prop in the component.
+
+## Using forwardRef with a custom component
+
+You can also use the `forwardRef` hook with a custom component to create a ref that can be passed to the component.
+
+```typescript
+import { forwardRef, useRef } from 'react';
+
+interface MyComponentProps {
+  children: React.ReactNode;
+}
+
+const MyComponent = forwardRef<HTMLElement, MyComponentProps>((props, ref) => {
+  const [count, setCount] = useState(0);
+
+  const handleIncrement = () => {
+    setCount(count + 1);
+  };
+
+  return (
+    <div>
+      <p>Count: {count}</p>
+      <button onClick={handleIncrement}>Increment</button
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
