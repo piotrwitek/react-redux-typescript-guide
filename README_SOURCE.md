@@ -682,6 +682,53 @@ const App = () => {
 };
 ```
 
+
+## How to use forwardRef
+
+```typescript
+import * as React from 'react';
+import { forwardRef } from 'react';
+
+interface ForwardRefComponentProps {
+  children: React.ReactNode;
+}
+
+const ForwardRefComponent = forwardRef<HTMLElement, ForwardRefComponentProps>((props, ref) => {
+  return (
+    <div ref={ref}>
+      {props.children}
+    </div>
+  );
+});
+
+export default ForwardRefComponent;
+```
+
+## Using forwardRef with React Hooks
+
+```typescript
+import * as React from 'react';
+import { forwardRef } from 'react';
+
+interface ForwardRefComponentProps {
+  children: React.ReactNode;
+}
+
+const ForwardRefComponent = forwardRef<HTMLElement, ForwardRefComponentProps>((props, ref) => {
+  const [count, setCount] = React.useState(0);
+
+  return (
+    <div ref={ref}>
+      <p>Count: {count}</p>
+      <button onClick={() => setCount(count + 1)}>+</button>
+      <button onClick={() => setCount(count - 1)}>-</button>
+    </div>
+  );
+});
+
+export default ForwardRefComponent;
+```
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
