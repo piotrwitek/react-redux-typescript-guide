@@ -729,6 +729,64 @@ const ForwardRefComponent = forwardRef<HTMLElement, ForwardRefComponentProps>((p
 export default ForwardRefComponent;
 ```
 
+
+## How to use forwardRef
+
+```typescript
+import * as React from 'react';
+
+interface ForwardRefComponentProps {
+  children: React.ReactNode;
+}
+
+const ForwardRefComponent: React.FC<ForwardRefComponentProps> = ({ children }) => {
+  const forwardedRef = React.forwardRef((props, ref) => {
+    // Use the ref here
+    return React.createElement('div', { ref }, props.children);
+  });
+
+  return React.createElement(ForwardRefComponent, { forwardedRef });
+};
+```
+
+```typescript
+import * as React from 'react';
+
+interface ForwardRefComponentProps {
+  children: React.ReactNode;
+}
+
+const ForwardRefComponent: React.FC<ForwardRefComponentProps> = ({ children }) => {
+  const [value, setValue] = React.useState(0);
+
+  const forwardedRef = React.forwardRef((props, ref) => {
+    if (ref) {
+      ref.current = 0;
+    }
+
+    return React.createElement('div', { ref }, props.children);
+  });
+
+  return React.createElement(ForwardRefComponent, { forwardedRef, value, setValue });
+};
+```
+
+```typescript
+import * as React from 'react';
+
+interface ForwardRefComponentProps {
+  children: React.ReactNode;
+}
+
+const ForwardRefComponent: React.FC<ForwardRefComponentProps> = ({ children }) => {
+  const forwardedRef = React.forwardRef((props, ref) => {
+    return React.createElement('div', { ref }, props.children);
+  });
+
+  return React.createElement(ForwardRefComponent, { forwardedRef });
+};
+```
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
