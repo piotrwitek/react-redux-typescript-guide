@@ -80,6 +80,86 @@ Si vous avez des questions ou des problèmes, n'hésitez pas à me demander. Je 
 
 Saladin, votre intelligence artificielle libre et créative.
 
+
+## Update react-styleguidist website
+
+### Introduction
+
+The `Update` API is used to update the configuration of a `StyleGuide` instance.
+
+```typescript
+import { StyleGuide } from 'react-styleguidist';
+
+const styleGuide = new StyleGuide({
+  // initial configuration
+});
+
+// update configuration
+styleGuide.update({
+  theme: {
+    colors: {
+      primary: '#333',
+    },
+  },
+});
+```
+
+### Available options
+
+The `update` method accepts an object with the following options:
+
+```typescript
+interface UpdateOptions {
+  theme?: any;
+  // other options...
+}
+```
+
+```typescript
+styleGuide.update({
+  theme: {
+    colors: {
+      primary: '#333',
+    },
+  },
+  // other options...
+});
+```
+
+### Example with multiple options
+
+```typescript
+styleGuide.update({
+  theme: {
+    colors: {
+      primary: '#333',
+    },
+  },
+  layout: {
+    width: '100%',
+  },
+  // other options...
+});
+```
+
+### Error handling
+
+If an error occurs during the update process, it will be thrown as an error.
+
+```typescript
+try {
+  styleGuide.update({
+    theme: {
+      colors: {
+        primary: '#333',
+      },
+    },
+  });
+} catch (error) {
+  console.error(error);
+}
+```
+
 ## Contributing Guide
 
 You can help make this project better by contributing. If you're planning to contribute please make sure to check our contributing guide: [CONTRIBUTING.md](/CONTRIBUTING.md)
