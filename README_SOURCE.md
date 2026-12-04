@@ -108,6 +108,14 @@ I highly recommend to add a bounty to the issue that you're waiting for to incre
     - [- HOC wrapping a component](#--hoc-wrapping-a-component)
     - [- HOC wrapping a component and injecting props](#--hoc-wrapping-a-component-and-injecting-props)
     - [- Nested HOC - wrapping a component, injecting props and connecting to redux 🌟](#--nested-hoc---wrapping-a-component-injecting-props-and-connecting-to-redux-)
+  - [Recompose 🌟](#recompose-)
+    - [- Setup](#--setup)
+    - [- withState](#--withstate)
+    - [- withStateHandlers](#--withstatehandlers)
+    - [- withHandlers](#--withhandlers)
+    - [- mapProps](#--mapprops)
+    - [- branch](#--branch)
+    - [- compose & pure](#--compose--pure)
   - [Redux Connected Components](#redux-connected-components)
     - [- Redux connected counter](#--redux-connected-counter)
     - [- Redux connected counter with own props](#--redux-connected-counter-with-own-props)
@@ -435,6 +443,80 @@ Adds error handling using componentDidCatch to any component
 
 ::codeblock='playground/src/hoc/with-connected-count.tsx'::
 ::expander='playground/src/hoc/with-connected-count.usage.tsx'::
+
+[⇧ back to top](#table-of-contents)
+
+---
+
+## Recompose 🌟
+
+> <https://github.com/acdlite/recompose>
+
+### - Setup
+
+Install `recompose` together with its TypeScript definitions:
+
+```sh
+npm install recompose
+npm install --save-dev @types/recompose
+```
+
+> ⚠️ `recompose` is in maintenance mode - its author recommends using Hooks instead (see: <https://github.com/acdlite/recompose#a-note-from-the-author>). The examples below are still useful to learn how to compose HOCs in a declarative way and to maintain existing codebases already using `recompose`.
+> When installing in the playground project (React 18) the `--legacy-peer-deps` flag is required, because the `recompose` peer dependencies range predates React 18.
+
+[⇧ back to top](#table-of-contents)
+
+### - withState
+
+Adds state to a stateless counter - a recompose counterpart of the hand-written `withState` HOC from the previous section
+
+::codeblock='playground/src/hoc/recompose-with-state.tsx'::
+::expander='playground/src/hoc/recompose-with-state.usage.tsx'::
+
+[⇧ back to top](#table-of-contents)
+
+### - withStateHandlers
+
+Adds state together with updater handlers to a stateless counter using a single enhancer
+
+::codeblock='playground/src/hoc/recompose-with-state-handlers.tsx'::
+::expander='playground/src/hoc/recompose-with-state-handlers.usage.tsx'::
+
+[⇧ back to top](#table-of-contents)
+
+### - withHandlers
+
+Creates handler props using the current props (e.g. state injected by other enhancers)
+
+::codeblock='playground/src/hoc/recompose-with-handlers.tsx'::
+::expander='playground/src/hoc/recompose-with-handlers.usage.tsx'::
+
+[⇧ back to top](#table-of-contents)
+
+### - mapProps
+
+Transforms the incoming props before they reach the base component
+
+::codeblock='playground/src/hoc/recompose-map-props.tsx'::
+::expander='playground/src/hoc/recompose-map-props.usage.tsx'::
+
+[⇧ back to top](#table-of-contents)
+
+### - branch
+
+Renders a different component when a props test passes (e.g. an error message instead of a counter)
+
+::codeblock='playground/src/hoc/recompose-branch.tsx'::
+::expander='playground/src/hoc/recompose-branch.usage.tsx'::
+
+[⇧ back to top](#table-of-contents)
+
+### - compose & pure
+
+Combines multiple enhancers into a single declarative replacement of the hand-written `withState` HOC
+
+::codeblock='playground/src/hoc/recompose-compose.tsx'::
+::expander='playground/src/hoc/recompose-compose.usage.tsx'::
 
 [⇧ back to top](#table-of-contents)
 
