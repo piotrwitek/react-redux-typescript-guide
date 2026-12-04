@@ -108,6 +108,14 @@ I highly recommend to add a bounty to the issue that you're waiting for to incre
     - [- HOC wrapping a component](#--hoc-wrapping-a-component)
     - [- HOC wrapping a component and injecting props](#--hoc-wrapping-a-component-and-injecting-props)
     - [- Nested HOC - wrapping a component, injecting props and connecting to redux 🌟](#--nested-hoc---wrapping-a-component-injecting-props-and-connecting-to-redux-)
+  - [Recompose 🌟](#recompose-)
+    - [- Setup](#--setup)
+    - [- withState](#--withstate)
+    - [- withStateHandlers](#--withstatehandlers)
+    - [- withHandlers](#--withhandlers)
+    - [- mapProps](#--mapprops)
+    - [- branch](#--branch)
+    - [- compose & pure](#--compose--pure)
   - [Redux Connected Components](#redux-connected-components)
     - [- Redux connected counter](#--redux-connected-counter)
     - [- Redux connected counter with own props](#--redux-connected-counter-with-own-props)
@@ -967,6 +975,382 @@ const FCCounterWithConnectedCount = withConnectedCount(FCCounter);
 
 export default () => (
   <FCCounterWithConnectedCount overrideCount={5} label={'FCCounterWithState'} />
+);
+
+```
+</p></details>
+
+[⇧ back to top](#table-of-contents)
+
+---
+
+## Recompose 🌟
+
+> <https://github.com/acdlite/recompose>
+
+### - Setup
+
+Install `recompose` together with its TypeScript definitions:
+
+```sh
+npm install recompose
+npm install --save-dev @types/recompose
+```
+
+> ⚠️ `recompose` is in maintenance mode - its author recommends using Hooks instead (see: <https://github.com/acdlite/recompose#a-note-from-the-author>). The examples below are still useful to learn how to compose HOCs in a declarative way and to maintain existing codebases already using `recompose`.
+> When installing in the playground project (React 18) the `--legacy-peer-deps` flag is required, because the `recompose` peer dependencies range predates React 18.
+
+[⇧ back to top](#table-of-contents)
+
+### - withState
+
+Adds state to a stateless counter - a recompose counterpart of the hand-written `withState` HOC from the previous section
+
+```tsx
+import * as React from 'react';
+import { withState } from 'recompose';
+
+import { FCCounter } from '../components';
+
+// These props will be injected into the base component
+interface InjectedProps {
+  count: number;
+  setCount: (count: number) => number;
+}
+
+type HocProps = {
+  label: string;
+  // here you can extend hoc with new props
+  initialCount?: number;
+};
+
+// Adapter mapping the injected `count` and `setCount` props to the props expected by FCCounter
+const FCCounterAdapter: React.FC<HocProps & InjectedProps> = ({
+  label,
+  count,
+  setCount,
+}) => (
+  <FCCounter
+    label={label}
+    count={count}
+    onIncrement={() => setCount(count + 1)}
+  />
+);
+
+// `withState` is a recompose counterpart of the hand-written `withState` HOC from the previous section
+export const FCCounterWithState = withState<
+  HocProps,
+  number,
+  'count',
+  'setCount'
+>(
+  'count',
+  'setCount',
+  ({ initialCount }) => initialCount || 0
+)(FCCounterAdapter);
+
+```
+<details><summary><i>Click to expand</i></summary><p>
+
+```tsx
+import * as React from 'react';
+
+import { FCCounterWithState } from '../hoc';
+
+export default () => (
+  <FCCounterWithState label={'FCCounterWithState'} initialCount={0} />
+);
+
+```
+</p></details>
+
+[⇧ back to top](#table-of-contents)
+
+### - withStateHandlers
+
+Adds state together with updater handlers to a stateless counter using a single enhancer
+
+```tsx
+import * as React from 'react';
+import { withStateHandlers } from 'recompose';
+
+import { FCCounter } from '../components';
+
+type HocProps = {
+  label: string;
+  initialCount?: number;
+};
+
+type HocState = {
+  count: number;
+};
+
+// State updater functions will be injected as handler props into the base component
+type StateHandlers = {
+  onIncrement: () => HocState;
+};
+
+// Adapter picking the props expected by FCCounter from the injected state and handlers
+const FCCounterAdapter: React.FC<HocProps & HocState & StateHandlers> = ({
+  label,
+  count,
+  onIncrement,
+}) => <FCCounter label={label} count={count} onIncrement={onIncrement} />;
+
+// `withStateHandlers` combines state and updaters in a single enhancer,
+// the updaters are created once and never change (unlike `withHandlers`)
+export const FCCounterWithStateHandlers = withStateHandlers<
+  HocState,
+  StateHandlers,
+  HocProps
+>(({ initialCount }) => ({ count: initialCount || 0 }), {
+  onIncrement:
+    ({ count }) =>
+    () => ({ count: count + 1 }),
+})(FCCounterAdapter);
+
+```
+<details><summary><i>Click to expand</i></summary><p>
+
+```tsx
+import * as React from 'react';
+
+import { FCCounterWithStateHandlers } from '../hoc';
+
+export default () => (
+  <FCCounterWithStateHandlers
+    label={'FCCounterWithStateHandlers'}
+    initialCount={0}
+  />
+);
+
+```
+</p></details>
+
+[⇧ back to top](#table-of-contents)
+
+### - withHandlers
+
+Creates handler props using the current props (e.g. state injected by other enhancers)
+
+```tsx
+import { compose, withHandlers, withState } from 'recompose';
+
+import { FCCounter } from '../components';
+
+type HocProps = {
+  label: string;
+  initialCount?: number;
+};
+
+// Props injected by `withState` enhancer placed below in the enhancers chain
+type StateProps = {
+  count: number;
+  setCount: (count: number) => number;
+};
+
+// Props injected by `withHandlers` enhancer
+type HandlerProps = {
+  onIncrement: () => void;
+};
+
+// `withHandlers` creates handler props using the current props (e.g. state updaters injected by other enhancers)
+const enhance = compose<HocProps & StateProps & HandlerProps, HocProps>(
+  withState<HocProps, number, 'count', 'setCount'>(
+    'count',
+    'setCount',
+    ({ initialCount }) => initialCount || 0
+  ),
+  withHandlers<StateProps, HandlerProps>({
+    onIncrement:
+      ({ count, setCount }) =>
+      () =>
+        setCount(count + 1),
+  })
+);
+
+export const FCCounterWithHandlers = enhance(FCCounter);
+
+```
+<details><summary><i>Click to expand</i></summary><p>
+
+```tsx
+import * as React from 'react';
+
+import { FCCounterWithHandlers } from '../hoc';
+
+export default () => (
+  <FCCounterWithHandlers label={'FCCounterWithHandlers'} initialCount={0} />
+);
+
+```
+</p></details>
+
+[⇧ back to top](#table-of-contents)
+
+### - mapProps
+
+Transforms the incoming props before they reach the base component
+
+```tsx
+import { mapProps } from 'recompose';
+
+import { FCCounter } from '../components';
+
+type HocProps = {
+  firstName: string;
+  lastName: string;
+  count: number;
+  onIncrement: () => void;
+};
+
+type CounterProps = {
+  label: string;
+  count: number;
+  onIncrement: () => void;
+};
+
+// `mapProps` transforms the incoming props before they reach the base component,
+// here it joins `firstName` and `lastName` into a single `label` prop
+export const FCCounterWithFullNameLabel = mapProps<CounterProps, HocProps>(
+  ({ firstName, lastName, ...restProps }) => ({
+    ...restProps,
+    label: `${firstName} ${lastName}`,
+  })
+)(FCCounter);
+
+```
+<details><summary><i>Click to expand</i></summary><p>
+
+```tsx
+import * as React from 'react';
+
+import { FCCounterWithFullNameLabel } from '../hoc';
+
+export default () => {
+  const [count, setCount] = React.useState(0);
+
+  return (
+    <FCCounterWithFullNameLabel
+      firstName={'John'}
+      lastName={'Doe'}
+      count={count}
+      onIncrement={() => setCount(count + 1)}
+    />
+  );
+};
+
+```
+</p></details>
+
+[⇧ back to top](#table-of-contents)
+
+### - branch
+
+Renders a different component when a props test passes (e.g. an error message instead of a counter)
+
+```tsx
+import { branch, renderComponent } from 'recompose';
+
+import { ErrorMessage, FCCounter } from '../components';
+
+type HocProps = {
+  label: string;
+  count: number;
+  onIncrement: () => void;
+  onReset: () => void;
+  hasError?: boolean;
+};
+
+// `branch` applies a different enhancer depending on a props test,
+// here it renders the `ErrorMessage` component instead of the counter when `hasError` is set
+export const FCCounterWithErrorBranch = branch<HocProps>(
+  ({ hasError }) => Boolean(hasError),
+  renderComponent(ErrorMessage)
+)(FCCounter);
+
+```
+<details><summary><i>Click to expand</i></summary><p>
+
+```tsx
+import * as React from 'react';
+
+import { FCCounterWithErrorBranch } from '../hoc';
+
+export default () => {
+  const [count, setCount] = React.useState(0);
+
+  return (
+    <FCCounterWithErrorBranch
+      label={'FCCounterWithErrorBranch'}
+      count={count}
+      onIncrement={() => setCount(count + 1)}
+      onReset={() => setCount(0)}
+      hasError={count >= 5}
+    />
+  );
+};
+
+```
+</p></details>
+
+[⇧ back to top](#table-of-contents)
+
+### - compose & pure
+
+Combines multiple enhancers into a single declarative replacement of the hand-written `withState` HOC
+
+```tsx
+import { compose, pure, withHandlers, withState } from 'recompose';
+
+import { FCCounter } from '../components';
+
+type HocProps = {
+  label: string;
+  initialCount?: number;
+};
+
+// Props injected by `withState` enhancer placed below in the enhancers chain
+type StateProps = {
+  count: number;
+  setCount: (count: number) => number;
+};
+
+// Props injected by `withHandlers` enhancer
+type HandlerProps = {
+  onIncrement: () => void;
+};
+
+// `compose` combines multiple enhancers into a single one (applied from right to left),
+// `pure` prevents re-renders when neither props nor state changed
+// - together they are a declarative replacement of the hand-written `withState` HOC from the previous sections
+const enhance = compose<HocProps & StateProps & HandlerProps, HocProps>(
+  withState<HocProps, number, 'count', 'setCount'>(
+    'count',
+    'setCount',
+    ({ initialCount }) => initialCount || 0
+  ),
+  withHandlers<StateProps, HandlerProps>({
+    onIncrement:
+      ({ count, setCount }) =>
+      () =>
+        setCount(count + 1),
+  }),
+  pure
+);
+
+export const FCCounterComposed = enhance(FCCounter);
+
+```
+<details><summary><i>Click to expand</i></summary><p>
+
+```tsx
+import * as React from 'react';
+
+import { FCCounterComposed } from '../hoc';
+
+export default () => (
+  <FCCounterComposed label={'FCCounterComposed'} initialCount={0} />
 );
 
 ```
