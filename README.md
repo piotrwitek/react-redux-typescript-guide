@@ -97,6 +97,7 @@ I highly recommend to add a bounty to the issue that you're waiting for to incre
     - [- Class Component with default props](#--class-component-with-default-props)
   - [Generic Components](#generic-components)
     - [- Generic List Component](#--generic-list-component)
+    - [- Connected Generic Component](#--connected-generic-component)
   - [Hooks](#hooks)
     - [- useState](#--usestate)
     - [- useContext](#--usecontext)
@@ -524,6 +525,76 @@ export class GenericList<T> extends React.Component<GenericListProps<T>, {}> {
 ```
 
 [⟩⟩⟩ demo](https://piotrwitek.github.io/react-redux-typescript-guide/#genericlist)
+
+### - Connected Generic Component
+
+- `connect` cannot infer the type parameter of a generic component, so connecting `GenericList` directly would erase `T`
+- use a factory that fixes `T` through a typed selector — `items` coming from the store and `itemRenderer` coming from own props stay checked against each other
+
+```tsx
+import * as React from 'react';
+import Types from 'MyTypes';
+import { connect, ConnectedProps } from 'react-redux';
+
+import { GenericList } from '../components';
+import { todosSelectors } from '../features/todos';
+import { Todo } from '../features/todos/models';
+
+// `connect` cannot infer the type parameter of a generic component, so
+// connecting `GenericList` directly would erase `T` and `items` /
+// `itemRenderer` would no longer be checked against each other.
+// The fix is a small factory: `T` is fixed by the selector you pass in,
+// and the connected component keeps `itemRenderer` fully typed.
+export function createConnectedGenericList<T>(
+  selectItems: (state: Types.RootState) => T[]
+) {
+  const mapStateToProps = (state: Types.RootState) => ({
+    items: selectItems(state),
+  });
+
+  const connector = connect(mapStateToProps);
+
+  type PropsFromRedux = ConnectedProps<typeof connector>;
+
+  type OwnProps = {
+    itemRenderer: (item: T) => JSX.Element;
+  };
+
+  const List = (props: PropsFromRedux & OwnProps) => (
+    <GenericList<T> items={props.items} itemRenderer={props.itemRenderer} />
+  );
+
+  return connector(List);
+}
+
+// `T` is inferred as `Todo` from the selector, so `item` inside
+// `itemRenderer` is typed as `Todo` at the call site (see the usage file)
+export const ConnectedTodoList = createConnectedGenericList<Todo>(state =>
+  todosSelectors.getFilteredTodos(state.todos)
+);
+
+```
+<details><summary><i>Click to expand</i></summary><p>
+
+```tsx
+import * as React from 'react';
+
+import { ConnectedTodoList } from './generic-list-connected';
+
+// `item` is inferred as `Todo` — no annotation and no `any` needed,
+// because `ConnectedTodoList` was created with `T = Todo`
+export default () => (
+  <ConnectedTodoList
+    itemRenderer={item => (
+      <div key={item.id}>
+        {item.completed ? '✓' : '○'} {item.title}
+      </div>
+    )}
+  />
+);
+
+```
+</p></details>
 
 [⇧ back to top](#table-of-contents)
 
