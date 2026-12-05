@@ -111,6 +111,7 @@ I highly recommend to add a bounty to the issue that you're waiting for to incre
   - [Redux Connected Components](#redux-connected-components)
     - [- Redux connected counter](#--redux-connected-counter)
     - [- Redux connected counter with own props](#--redux-connected-counter-with-own-props)
+    - [- Accessing instance properties of a connected class component](#--accessing-instance-properties-of-a-connected-class-component)
     - [- Redux connected counter via hooks](#--redux-connected-counter-via-hooks)
     - [- Redux connected counter with `redux-thunk` integration](#--redux-connected-counter-with-redux-thunk-integration)
   - [Context](#context)
@@ -453,6 +454,17 @@ Adds error handling using componentDidCatch to any component
 
 ::codeblock='playground/src/connected/fc-counter-connected-own-props.tsx'::
 ::expander='playground/src/connected/fc-counter-connected-own-props.usage.tsx'::
+
+[⇧ back to top](#table-of-contents)
+
+### - Accessing instance properties of a connected class component
+
+Refs are an escape hatch: prefer props and callbacks for parent-child communication, and reach for instance access only for imperative actions (focus, scroll, media playback, or triggering a child's own behaviour).
+
+For a plain class component the ref is typed with the class itself (`React.createRef<ClassCounter>()`), so its instance methods and properties are directly accessible after a null check. For a `connect()`-wrapped class component the ref would normally point at the connect wrapper, whose type does not include the wrapped instance members. Passing the `forwardRef` option to `connect` forwards the ref to the wrapped instance, so declaring the ref with the wrapped class type (`React.createRef<ClassCounterConnectedBase>()`) keeps instance access fully typed without casts. `ref.current` is `null` until mount and after unmount, so always guard before calling instance members.
+
+::codeblock='playground/src/connected/class-counter-connected.tsx'::
+::expander='playground/src/connected/class-counter-connected.usage.tsx'::
 
 [⇧ back to top](#table-of-contents)
 
