@@ -97,6 +97,7 @@ I highly recommend to add a bounty to the issue that you're waiting for to incre
     - [- Class Component with default props](#--class-component-with-default-props)
   - [Generic Components](#generic-components)
     - [- Generic List Component](#--generic-list-component)
+    - [- Connected Generic Component](#--connected-generic-component)
   - [Hooks](#hooks)
     - [- useState](#--usestate)
     - [- useContext](#--usecontext)
@@ -346,6 +347,14 @@ In code above `React.MouseEvent<HTMLDivElement>` is type of mouse event, and thi
 ::codeblock='playground/src/components/generic-list.tsx'::
 
 [⟩⟩⟩ demo](https://piotrwitek.github.io/react-redux-typescript-guide/#genericlist)
+
+### - Connected Generic Component
+
+- `connect` cannot infer the type parameter of a generic component, so connecting `GenericList` directly would erase `T`
+- use a factory that fixes `T` through a typed selector — `items` coming from the store and `itemRenderer` coming from own props stay checked against each other
+
+::codeblock='playground/src/connected/generic-list-connected.tsx'::
+::expander='playground/src/connected/generic-list-connected.usage.tsx'::
 
 [⇧ back to top](#table-of-contents)
 
