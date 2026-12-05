@@ -132,6 +132,7 @@ I highly recommend to add a bounty to the issue that you're waiting for to incre
     - [Typing epics](#typing-epics)
     - [Testing epics](#testing-epics)
   - [Selectors with `reselect`](#selectors-with-reselect)
+    - [- Composing selectors and adapting RootState](#--composing-selectors-and-adapting-rootstate)
   - [Connect with `react-redux`](#connect-with-react-redux)
     - [Typing connected component](#typing-connected-component)
     - [Typing `useSelector` and `useDispatch`](#typing-useselector-and-usedispatch)
@@ -655,6 +656,17 @@ state.containerObject.numbers.push(1); // TS Error: cannot use mutator methods
 ## Selectors with `reselect`
 
 ::codeblock='playground/src/features/todos/selectors.ts'::
+
+[⇧ back to top](#table-of-contents)
+
+### - Composing selectors and adapting RootState
+
+Feature selectors are written against the feature state (`TodosState`), not the root state, so they stay reusable and easy to test in isolation. A connected component adapts the root state by passing its feature slice in, e.g. `getFilteredTodos(state.todos)`.
+
+Selectors compose in layers: input selectors read raw slices (`getTodos`, `getTodosFilter`), composed selectors derive memoized values from them (`getFilteredTodos`, `getActiveTodos`), and further selectors can compose those derivations (`getActiveTodosCount`, `getTodosSummary`) so shared work — like filtering — is computed once and reused. Because every layer is memoized by `reselect`, `mapStateToProps` can call these selectors on every store change without paying for derivations whose inputs did not change.
+
+::codeblock='playground/src/connected/todos-connected-selectors.tsx'::
+::expander='playground/src/connected/todos-connected-selectors.usage.tsx'::
 
 [⇧ back to top](#table-of-contents)
 

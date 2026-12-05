@@ -132,6 +132,7 @@ I highly recommend to add a bounty to the issue that you're waiting for to incre
     - [Typing epics](#typing-epics)
     - [Testing epics](#testing-epics)
   - [Selectors with `reselect`](#selectors-with-reselect)
+    - [- Composing selectors and adapting RootState](#--composing-selectors-and-adapting-rootstate)
   - [Connect with `react-redux`](#connect-with-react-redux)
     - [Typing connected component](#typing-connected-component)
     - [Typing `useSelector` and `useDispatch`](#typing-useselector-and-usedispatch)
@@ -1744,10 +1745,19 @@ import { createSelector } from 'reselect';
 
 import { TodosState } from './reducer';
 
+// Selectors are written against the feature state (`TodosState`),
+// not the root state. Connected components adapt the root state
+// by passing their feature slice in, e.g.
+// `getFilteredTodos(state.todos)` — see
+// `connected/todos-connected-selectors.tsx`.
+
+// Input selectors: read raw slices of the feature state.
 export const getTodos = (state: TodosState) => state.todos;
 
 export const getTodosFilter = (state: TodosState) => state.todosFilter;
 
+// Composed selectors: memoized derivations built from the input
+// selectors above. They only recompute when their inputs change.
 export const getFilteredTodos = createSelector(getTodos, getTodosFilter, (todos, todosFilter) => {
   switch (todosFilter) {
     case 'completed':
@@ -1760,7 +1770,87 @@ export const getFilteredTodos = createSelector(getTodos, getTodosFilter, (todos,
   }
 });
 
+export const getActiveTodos = createSelector(getTodos, todos =>
+  todos.filter(t => !t.completed)
+);
+
+export const getCompletedTodos = createSelector(getTodos, todos =>
+  todos.filter(t => t.completed)
+);
+
+// Selectors can also compose other composed selectors: the counts
+// below derive from `getActiveTodos` / `getCompletedTodos`, so the
+// filtering work is shared instead of repeated.
+export const getActiveTodosCount = createSelector(
+  getActiveTodos,
+  activeTodos => activeTodos.length
+);
+
+export const getCompletedTodosCount = createSelector(
+  getCompletedTodos,
+  completedTodos => completedTodos.length
+);
+
+export const getTodosSummary = createSelector(
+  getActiveTodosCount,
+  getCompletedTodosCount,
+  (activeCount, completedCount) => ({
+    activeCount,
+    completedCount,
+    totalCount: activeCount + completedCount,
+  })
+);
+
 ```
+
+[⇧ back to top](#table-of-contents)
+
+### - Composing selectors and adapting RootState
+
+Feature selectors are written against the feature state (`TodosState`), not the root state, so they stay reusable and easy to test in isolation. A connected component adapts the root state by passing its feature slice in, e.g. `getFilteredTodos(state.todos)`.
+
+Selectors compose in layers: input selectors read raw slices (`getTodos`, `getTodosFilter`), composed selectors derive memoized values from them (`getFilteredTodos`, `getActiveTodos`), and further selectors can compose those derivations (`getActiveTodosCount`, `getTodosSummary`) so shared work — like filtering — is computed once and reused. Because every layer is memoized by `reselect`, `mapStateToProps` can call these selectors on every store change without paying for derivations whose inputs did not change.
+
+```tsx
+import Types from 'MyTypes';
+import { connect } from 'react-redux';
+
+import { todosActions, todosSelectors } from '../features/todos';
+import { TodosList } from '../components';
+
+// Feature selectors accept the feature state (`TodosState`), so
+// `mapStateToProps` adapts the root state by passing the feature
+// slice in. The composed selectors (`getFilteredTodos`,
+// `getTodosSummary`) memoize their derivations, so this mapping
+// stays cheap even though it runs on every store change.
+const mapStateToProps = (state: Types.RootState) => ({
+  todos: todosSelectors.getFilteredTodos(state.todos),
+  activeCount: todosSelectors.getTodosSummary(state.todos).activeCount,
+  completedCount: todosSelectors.getTodosSummary(state.todos)
+    .completedCount,
+});
+
+const dispatchProps = {
+  onToggle: todosActions.toggle,
+};
+
+export const TodosConnectedSelectors = connect(
+  mapStateToProps,
+  dispatchProps
+)(TodosList);
+
+```
+<details><summary><i>Click to expand</i></summary><p>
+
+```tsx
+import * as React from 'react';
+
+import { TodosConnectedSelectors } from '.';
+
+export default () => <TodosConnectedSelectors />;
+
+```
+</p></details>
 
 [⇧ back to top](#table-of-contents)
 
