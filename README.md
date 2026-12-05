@@ -111,6 +111,7 @@ I highly recommend to add a bounty to the issue that you're waiting for to incre
   - [Redux Connected Components](#redux-connected-components)
     - [- Redux connected counter](#--redux-connected-counter)
     - [- Redux connected counter with own props](#--redux-connected-counter-with-own-props)
+    - [- Accessing instance properties of a connected class component](#--accessing-instance-properties-of-a-connected-class-component)
     - [- Redux connected counter via hooks](#--redux-connected-counter-via-hooks)
     - [- Redux connected counter with `redux-thunk` integration](#--redux-connected-counter-with-redux-thunk-integration)
   - [Context](#context)
@@ -1057,6 +1058,139 @@ export default () => (
     initialCount={10}
   />
 );
+
+```
+</p></details>
+
+[⇧ back to top](#table-of-contents)
+
+### - Accessing instance properties of a connected class component
+
+Refs are an escape hatch: prefer props and callbacks for parent-child communication, and reach for instance access only for imperative actions (focus, scroll, media playback, or triggering a child's own behaviour).
+
+For a plain class component the ref is typed with the class itself (`React.createRef<ClassCounter>()`), so its instance methods and properties are directly accessible after a null check. For a `connect()`-wrapped class component the ref would normally point at the connect wrapper, whose type does not include the wrapped instance members. Passing the `forwardRef` option to `connect` forwards the ref to the wrapped instance, so declaring the ref with the wrapped class type (`React.createRef<ClassCounterConnectedBase>()`) keeps instance access fully typed without casts. `ref.current` is `null` until mount and after unmount, so always guard before calling instance members.
+
+```tsx
+import * as React from 'react';
+import Types from 'MyTypes';
+import { connect } from 'react-redux';
+
+import { countersActions, countersSelectors } from '../features/counters';
+
+type OwnProps = {
+  label: string;
+};
+
+type StateProps = {
+  count: number;
+};
+
+type DispatchProps = {
+  onIncrement: () => void;
+};
+
+type Props = StateProps & DispatchProps & OwnProps;
+
+export class ClassCounterConnectedBase extends React.Component<Props> {
+  // Instance members a parent can reach through a ref.
+  // They stay fully typed because the ref is declared with
+  // the wrapped class type (see the usage file).
+  increment = () => {
+    this.props.onIncrement();
+  };
+
+  getCount = () => this.props.count;
+
+  render() {
+    const { label, count } = this.props;
+
+    return (
+      <div>
+        <span>
+          {label}: {count}
+        </span>
+        <button type="button" onClick={this.increment}>
+          {`Increment`}
+        </button>
+      </div>
+    );
+  }
+}
+
+const mapStateToProps = (state: Types.RootState): StateProps => ({
+  count: countersSelectors.getReduxCounter(state.counters),
+});
+
+const dispatchProps: DispatchProps = {
+  onIncrement: countersActions.increment,
+};
+
+// `connect` only forwards refs to the wrapped component instance
+// when the `forwardRef` option is enabled, so a ref typed as the
+// wrapped class gives typed access to its instance methods and
+// properties (without the option the ref would point at the
+// connect wrapper and stay unusable for instance access).
+export const ClassCounterConnected = connect(
+  mapStateToProps,
+  dispatchProps,
+  null,
+  { forwardRef: true }
+)(ClassCounterConnectedBase);
+
+```
+<details><summary><i>Click to expand</i></summary><p>
+
+```tsx
+import * as React from 'react';
+
+import { ClassCounter } from '../components';
+import {
+  ClassCounterConnected,
+  ClassCounterConnectedBase,
+} from './class-counter-connected';
+
+// Refs are an escape hatch: prefer props and callbacks for
+// parent-child communication, and reach for instance access
+// only for imperative actions (focus, scroll, media playback,
+// or triggering a child's own behaviour like below).
+export class ClassCounterConnectedUsage extends React.Component {
+  // Plain class component: the ref is typed with the class itself.
+  private plainRef = React.createRef<ClassCounter>();
+
+  // Connected class component: `connect` returns a wrapper, but with
+  // the `forwardRef` option enabled it forwards the ref to the wrapped
+  // instance, so the ref is typed with the wrapped class and its
+  // instance members stay accessible without casts.
+  private connectedRef = React.createRef<ClassCounterConnectedBase>();
+
+  handleIncrementBoth = () => {
+    // `current` is null until mount (and after unmount),
+    // so always guard before calling instance members.
+    if (this.plainRef.current) {
+      this.plainRef.current.handleIncrement();
+    }
+    if (this.connectedRef.current) {
+      this.connectedRef.current.increment();
+    }
+  };
+
+  render() {
+    return (
+      <div>
+        <ClassCounter ref={this.plainRef} label={'PlainClassCounter'} />
+        <ClassCounterConnected
+          ref={this.connectedRef}
+          label={'ConnectedClassCounter'}
+        />
+        <button type="button" onClick={this.handleIncrementBoth}>
+          {`Increment both via refs`}
+        </button>
+      </div>
+    );
+  }
+}
+
+export default () => <ClassCounterConnectedUsage />;
 
 ```
 </p></details>
