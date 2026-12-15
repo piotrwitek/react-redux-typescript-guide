@@ -108,6 +108,7 @@ I highly recommend to add a bounty to the issue that you're waiting for to incre
     - [- HOC wrapping a component](#--hoc-wrapping-a-component)
     - [- HOC wrapping a component and injecting props](#--hoc-wrapping-a-component-and-injecting-props)
     - [- Nested HOC - wrapping a component, injecting props and connecting to redux 🌟](#--nested-hoc---wrapping-a-component-injecting-props-and-connecting-to-redux-)
+    - [- Legacy Recompose examples](#--legacy-recompose-examples)
   - [Redux Connected Components](#redux-connected-components)
     - [- Redux connected counter](#--redux-connected-counter)
     - [- Redux connected counter with own props](#--redux-connected-counter-with-own-props)
@@ -967,6 +968,182 @@ const FCCounterWithConnectedCount = withConnectedCount(FCCounter);
 
 export default () => (
   <FCCounterWithConnectedCount overrideCount={5} label={'FCCounterWithState'} />
+);
+
+```
+</p></details>
+
+[⇧ back to top](#table-of-contents)
+
+### - Legacy Recompose examples
+
+[`recompose`](https://github.com/acdlite/recompose) is no longer actively maintained.
+Prefer [Hooks](#hooks) for new code and use these examples when maintaining or migrating
+older HOC-based code. For projects that already depend on `recompose`, install the matching
+type declarations with `npm i -D @types/recompose`.
+
+The examples keep consumer props separate from props injected by `compose`, `withState`,
+`withHandlers`, `withProps`, and `withStateHandlers`.
+
+```tsx
+import * as React from 'react';
+import { compose, withHandlers, withProps, withState, withStateHandlers } from 'recompose';
+
+// ---------------------------------------------------------------
+// 1. Counter example — compose + withState + withHandlers + withProps
+// ---------------------------------------------------------------
+
+// Props supplied by the consumer (NOT injected by recompose).
+interface CounterOwnProps {
+  title: string;
+  initialCount?: number;
+  step?: number;
+}
+
+// Props injected into the view by the recompose enhancers.
+interface CounterInjectedProps {
+  count: number;
+  setCount: (count: number) => void;
+  onIncrement: () => void;
+  onReset: () => void;
+  label: string;
+}
+
+interface CounterProps extends CounterOwnProps, CounterInjectedProps {}
+
+const CounterView: React.FC<CounterProps> = ({
+  count,
+  label,
+  onIncrement,
+  onReset,
+}) => (
+  <section>
+    <h3>{label}</h3>
+    <p>Current count: {count}</p>
+    <button type="button" onClick={onIncrement}>
+      Increment
+    </button>
+    <button type="button" onClick={onReset}>
+      Reset
+    </button>
+  </section>
+);
+
+// `withState` injects `count` and `setCount` and removes them from
+// the props the consumer must provide.
+const withCounterState = withState<
+  CounterOwnProps,
+  number,
+  'count',
+  'setCount'
+>('count', 'setCount', ({ initialCount = 0 }) => initialCount);
+
+// `withHandlers` injects `onIncrement` and `onReset`.
+const withCounterHandlers = withHandlers<
+  CounterOwnProps & CounterInjectedProps,
+  { onIncrement: () => void; onReset: () => void }
+>({
+  onIncrement: ({ count, setCount, step = 1 }) => () => {
+    setCount(count + step);
+  },
+  onReset: ({ initialCount = 0, setCount }) => () => {
+    setCount(initialCount);
+  },
+});
+
+// `withProps` injects `label`.
+const withCounterLabel = withProps<
+  { label: string },
+  CounterOwnProps & CounterInjectedProps
+>(({ count, title }) => ({
+  label: `${title}: ${count}`,
+}));
+
+// `compose` applies all enhancers together.
+// The resulting enhanced component only requires the consumer props.
+const enhanceCounter = compose<CounterProps, CounterOwnProps>(
+  withCounterState,
+  withCounterHandlers,
+  withCounterLabel,
+);
+
+export const RecomposeCounter = enhanceCounter(CounterView);
+
+// ---------------------------------------------------------------
+// 2. Toggle example — withStateHandlers
+// ---------------------------------------------------------------
+
+// Props supplied by the consumer.
+interface ToggleOwnProps {
+  label: string;
+  initiallyOpen?: boolean;
+}
+
+// State managed by `withStateHandlers`.
+interface ToggleState {
+  isOpen: boolean;
+}
+
+// Props injected into the view by recompose.
+interface ToggleInjectedProps {
+  isOpen: boolean;
+  toggle: () => Partial<ToggleState>;
+  close: () => Partial<ToggleState>;
+}
+
+interface ToggleProps extends ToggleOwnProps, ToggleInjectedProps {}
+
+const ToggleView: React.FC<ToggleProps> = ({ close, isOpen, label, toggle }) => (
+  <section>
+    <button type="button" onClick={toggle}>
+      {label}
+    </button>
+    {isOpen && (
+      <button type="button" onClick={close}>
+        Close
+      </button>
+    )}
+  </section>
+);
+
+// `withStateHandlers` manages `isOpen` state and injects `toggle`/`close`.
+// Each state updater `(state, props)` returns a handler function that returns `Partial<ToggleState>`.
+const withToggleState = withStateHandlers<
+  ToggleState,
+  {
+    toggle: () => Partial<ToggleState>;
+    close: () => Partial<ToggleState>;
+  },
+  ToggleOwnProps
+>(
+  ({ initiallyOpen = false }) => ({
+    isOpen: initiallyOpen,
+  }),
+  {
+    toggle: ({ isOpen }) => () => ({
+      isOpen: !isOpen,
+    }),
+    close: () => () => ({
+      isOpen: false,
+    }),
+  },
+);
+
+export const RecomposeToggle = withToggleState(ToggleView);
+
+```
+<details><summary><i>Click to expand</i></summary><p>
+
+```tsx
+import * as React from 'react';
+
+import { RecomposeCounter, RecomposeToggle } from './recompose-examples';
+
+export default () => (
+  <>
+    <RecomposeCounter title="Recompose counter" initialCount={3} step={2} />
+    <RecomposeToggle label="Show details" initiallyOpen />
+  </>
 );
 
 ```
