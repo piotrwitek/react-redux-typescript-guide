@@ -1044,6 +1044,36 @@ Thanks goes to these wonderful people ([emoji key](https://github.com/kentcdodds
 
 This project follows the [all-contributors](https://github.com/kentcdodds/all-contributors) specification. Contributions of any kind welcome!
 
+
+## Modelling async data with ADT
+
+> Closes #40
+
+Use a [discriminated union](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions) (a.k.a. ADT — Algebraic Data Type) to model remote data so that **invalid states become unrepresentable**.
+
+### Problem
+
+= is /c/projet saladin/=
+{ is a shell keyword
+
+### Solution —  discriminated union
+
+
+
+### Redux reducer (typesafe-actions)
+
+
+
+### React component — exhaustive pattern matching
+
+= is /c/projet saladin/=
+= is /c/projet saladin/=
+
+[playground](https://www.typescriptlang.org/play?#code/C4TwDgpgBAIg9gWwgQwE4BMCeAeAKqIArgDxEA2AzgFzIB2OUJ6AFBQJYB2AFsOgIgBDAE6YAZgBpUzAFSsAasBIBzAsNQA+KAF4OUAHxQA3lABGEBFFBadYALgDcJgL5A)
+
+[⬆ back to top](#table-of-contents)
+
+---
 ---
 
 MIT License
