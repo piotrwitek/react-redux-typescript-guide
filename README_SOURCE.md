@@ -748,6 +748,30 @@ type DispatchProps = ReturnType<typeof mapDispatchToProps>;
 
 ---
 
+## Algebraic Data Types (ADT) & Pattern Matching
+
+Algebraic data types model a value as one of a fixed set of variants (a *sum type*), where each variant can carry its own data (a *product type*). In TypeScript they are expressed with discriminated unions: every variant has a literal tag, and narrowing on that tag gives the compiler — and the reader — exactly the fields that are valid in that case. Redux actions and reducers already use this idea; the same pattern removes whole classes of bugs from optional values, fallible operations and async state, where combinations like `{ loading: true, error: ..., data: ... }` become unrepresentable instead of merely discouraged.
+
+### Option / Maybe and Result / Either
+
+`Option<T>` replaces `T | null | undefined` when absence is a normal outcome: callers must handle the `None` case before they can touch the value. `Result<T, E>` replaces throwing for expected failures: the error is typed, travels through `map`/`flatMap` pipelines, and cannot be silently ignored the way a rejected promise or an unchecked exception can.
+
+::codeblock='playground/src/adt/adt.ts'::
+
+### Exhaustive pattern matching
+
+TypeScript has no `match` expression, but a `switch` over the discriminant plus a `never` check in the `default` branch gives the same guarantee: if a new variant is added later, every matcher that does not handle it stops compiling instead of falling through at runtime. The `matchOption`, `matchResult` and `renderRemoteData` helpers in the example above show the pattern, including modelling remote data as `NotAsked | Loading | Success | Failure` instead of independent `isLoading` / `error` / `data` flags.
+
+For richer pattern matching (nested patterns, guards, exhaustiveness errors at the call site) and ready-made ADT implementations, see:
+
+- [fp-ts](https://github.com/gcanti/fp-ts) — `Option`, `Either` and a full functional toolkit
+- [ts-pattern](https://github.com/gvergnaud/ts-pattern) — exhaustive pattern matching with `.exhaustive()`
+- [@swan-io/boxed](https://github.com/swan-io/boxed) — `Option`, `Result`, `AsyncData` with a small API
+
+[⇧ back to top](#table-of-contents)
+
+---
+
 # Configuration & Dev Tools
 
 ## Common Npm Scripts
