@@ -136,6 +136,7 @@ I highly recommend to add a bounty to the issue that you're waiting for to incre
     - [Typing connected component](#typing-connected-component)
     - [Typing `useSelector` and `useDispatch`](#typing-useselector-and-usedispatch)
     - [Typing connected component with `redux-thunk` integration](#typing-connected-component-with-redux-thunk-integration)
+  - [Algebraic Data Types (ADT) & Pattern Matching](#algebraic-data-types-adt--pattern-matching)
 - [Configuration & Dev Tools](#configuration--dev-tools)
   - [Common Npm Scripts](#common-npm-scripts)
   - [tsconfig.json](#tsconfigjson)
@@ -1862,6 +1863,103 @@ type DispatchProps = ReturnType<typeof mapDispatchToProps>;
 /* Without "bindActionCreators" fix signature will be the same as the original "unbound" thunk function: */
 // { thunkAsyncAction: () => (dispatch: Dispatch<AnyAction>) => Promise<void>; }
 ```
+
+[⇧ back to top](#table-of-contents)
+
+---
+
+## Algebraic Data Types (ADT) & Pattern Matching
+
+Algebraic data types model a value as one of a fixed set of variants (a *sum type*), where each variant can carry its own data (a *product type*). In TypeScript they are expressed with discriminated unions: every variant has a literal tag, and narrowing on that tag gives the compiler — and the reader — exactly the fields that are valid in that case. Redux actions and reducers already use this idea; the same pattern removes whole classes of bugs from optional values, fallible operations and async state, where combinations like `{ loading: true, error: ..., data: ... }` become unrepresentable instead of merely discouraged.
+
+### Option / Maybe and Result / Either
+
+`Option<T>` replaces `T | null | undefined` when absence is a normal outcome: callers must handle the `None` case before they can touch the value. `Result<T, E>` replaces throwing for expected failures: the error is typed, travels through `map`/`flatMap` pipelines, and cannot be silently ignored the way a rejected promise or an unchecked exception can.
+
+```tsx
+// Option / Maybe: a value that may be absent, without null/undefined leaks
+export type Option<T> = { readonly _tag: 'Some'; readonly value: T } | { readonly _tag: 'None' };
+export const some = <T>(value: T): Option<T> => ({ _tag: 'Some', value });
+export const none: Option<never> = { _tag: 'None' };
+export const fromNullable = <T>(value: T | null | undefined): Option<T> =>
+  value === null || value === undefined ? none : some(value);
+export const mapOption = <T, U>(option: Option<T>, fn: (value: T) => U): Option<U> =>
+  option._tag === 'Some' ? some(fn(option.value)) : none;
+export const getOrElse = <T>(option: Option<T>, fallback: T): T =>
+  option._tag === 'Some' ? option.value : fallback;
+
+// Result / Either: success or a typed failure, instead of throwing
+export type Result<T, E> =
+  | { readonly _tag: 'Ok'; readonly value: T }
+  | { readonly _tag: 'Err'; readonly error: E };
+export const ok = <T>(value: T): Result<T, never> => ({ _tag: 'Ok', value });
+export const err = <E>(error: E): Result<never, E> => ({ _tag: 'Err', error });
+export const mapResult = <T, U, E>(result: Result<T, E>, fn: (value: T) => U): Result<U, E> =>
+  result._tag === 'Ok' ? ok(fn(result.value)) : result;
+export const flatMapResult = <T, U, E>(
+  result: Result<T, E>,
+  fn: (value: T) => Result<U, E>,
+): Result<U, E> => (result._tag === 'Ok' ? fn(result.value) : result);
+
+// Exhaustive pattern matching: adding a variant breaks compilation here
+const assertNever = (value: never): never => {
+  throw new Error(`Unhandled variant: ${JSON.stringify(value)}`);
+};
+export const matchOption = <T, U>(
+  option: Option<T>,
+  cases: { Some: (value: T) => U; None: () => U },
+): U => {
+  switch (option._tag) {
+    case 'Some': return cases.Some(option.value);
+    case 'None': return cases.None();
+    default: return assertNever(option);
+  }
+};
+export const matchResult = <T, E, U>(
+  result: Result<T, E>,
+  cases: { Ok: (value: T) => U; Err: (error: E) => U },
+): U => {
+  switch (result._tag) {
+    case 'Ok': return cases.Ok(result.value);
+    case 'Err': return cases.Err(result.error);
+    default: return assertNever(result);
+  }
+};
+
+// Usage in Redux-style code: remote data as a sum type, no boolean soup
+export type RemoteData<T, E> =
+  | { readonly _tag: 'NotAsked' }
+  | { readonly _tag: 'Loading' }
+  | { readonly _tag: 'Success'; readonly value: T }
+  | { readonly _tag: 'Failure'; readonly error: E };
+export const renderRemoteData = <T, E>(
+  data: RemoteData<T, E>,
+  render: {
+    NotAsked: () => string;
+    Loading: () => string;
+    Success: (value: T) => string;
+    Failure: (error: E) => string;
+  },
+): string => {
+  switch (data._tag) {
+    case 'NotAsked': return render.NotAsked();
+    case 'Loading': return render.Loading();
+    case 'Success': return render.Success(data.value);
+    case 'Failure': return render.Failure(data.error);
+    default: return assertNever(data);
+  }
+};
+```
+
+### Exhaustive pattern matching
+
+TypeScript has no `match` expression, but a `switch` over the discriminant plus a `never` check in the `default` branch gives the same guarantee: if a new variant is added later, every matcher that does not handle it stops compiling instead of falling through at runtime. The `matchOption`, `matchResult` and `renderRemoteData` helpers in the example above show the pattern, including modelling remote data as `NotAsked | Loading | Success | Failure` instead of independent `isLoading` / `error` / `data` flags.
+
+For richer pattern matching (nested patterns, guards, exhaustiveness errors at the call site) and ready-made ADT implementations, see:
+
+- [fp-ts](https://github.com/gcanti/fp-ts) — `Option`, `Either` and a full functional toolkit
+- [ts-pattern](https://github.com/gvergnaud/ts-pattern) — exhaustive pattern matching with `.exhaustive()`
+- [@swan-io/boxed](https://github.com/swan-io/boxed) — `Option`, `Result`, `AsyncData` with a small API
 
 [⇧ back to top](#table-of-contents)
 
