@@ -108,6 +108,9 @@ I highly recommend to add a bounty to the issue that you're waiting for to incre
     - [- HOC wrapping a component](#--hoc-wrapping-a-component)
     - [- HOC wrapping a component and injecting props](#--hoc-wrapping-a-component-and-injecting-props)
     - [- Nested HOC - wrapping a component, injecting props and connecting to redux 🌟](#--nested-hoc---wrapping-a-component-injecting-props-and-connecting-to-redux-)
+  - [Recompose Examples (Modern Hooks Equivalents)](#recompose-examples-modern-hooks-equivalents)
+    - [- Recompose patterns with Hooks](#--recompose-patterns-with-hooks)
+    - [- Recompose patterns with typed HOCs](#--recompose-patterns-with-typed-hocs)
   - [Redux Connected Components](#redux-connected-components)
     - [- Redux connected counter](#--redux-connected-counter)
     - [- Redux connected counter with own props](#--redux-connected-counter-with-own-props)
@@ -435,6 +438,64 @@ Adds error handling using componentDidCatch to any component
 
 ::codeblock='playground/src/hoc/with-connected-count.tsx'::
 ::expander='playground/src/hoc/with-connected-count.usage.tsx'::
+
+[⇧ back to top](#table-of-contents)
+
+---
+
+## Recompose Examples (Modern Hooks Equivalents)
+
+> <https://github.com/acdlite/recompose>
+
+Recompose is no longer actively maintained. Its author recommends using
+Hooks instead, because Hooks solve the problems Recompose was created for.
+For that reason these examples do **not** add a `recompose` dependency.
+They show the modern, fully typed equivalent of each common Recompose
+helper, plus typed HOC versions for codebases that still inject props
+through higher-order components (for example when wrapping class or
+third-party components).
+
+| Recompose helper | Modern equivalent |
+| --- | --- |
+| `withState` | `useState` |
+| `withStateHandlers` | custom hook (`useState` / `useReducer`) |
+| `withHandlers` | `useCallback` |
+| `withProps` / `mapProps` | derived values (`useMemo` when costly) |
+| `branch` / `renderComponent` | conditional rendering |
+| `renderNothing` | returning `null` |
+| `lifecycle` | `useEffect` with cleanup |
+| `pure` | `React.memo` / `React.PureComponent` |
+| `compose` | composing custom hooks, or `composeHocs` for same-props HOCs |
+
+### - Recompose patterns with Hooks
+
+`useToggle` replaces `withStateHandlers`, `useCounter` replaces
+`withState` + `withHandlers`, `useDocumentTitle` replaces `lifecycle`,
+derived props replace `withProps` / `mapProps`, `AsyncPanel` replaces
+`branch` / `renderComponent` / `renderNothing` with a discriminated
+union, and `React.memo` replaces `pure`.
+
+::codeblock='playground/src/recompose/recompose-hooks.tsx'::
+
+[⇧ back to top](#table-of-contents)
+
+### - Recompose patterns with typed HOCs
+
+When props still have to be injected, each HOC removes the injected
+props from the public props with `Omit`, so callers are neither required
+nor allowed to pass them. This is the same guarantee
+`compose<InnerProps, OuterProps>` provided in Recompose.
+`composeHocs` composes same-props HOCs right-to-left, like `compose`;
+nest prop-injecting HOCs explicitly instead of forcing them through a
+generic compose.
+
+::codeblock='playground/src/recompose/recompose-hocs.tsx'::
+::expander='playground/src/recompose/recompose.usage.tsx'::
+
+Migrating existing Recompose code: replace one helper at a time.
+Injected props become the return value of a custom hook, or stay
+injected through a typed HOC such as `withToggle` while the wrapped
+component is migrated.
 
 [⇧ back to top](#table-of-contents)
 
